@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.product.category.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.example.bs_lingxin.product.category.dto.CategoryPageQueryDTO;
 import org.example.bs_lingxin.product.category.dto.CategorySaveDTO;
 import org.example.bs_lingxin.product.category.entity.Category;
@@ -8,7 +9,7 @@ import java.util.List;
 
 public interface CategoryService {
 
-    List<Category> selectPage(CategoryPageQueryDTO categoryPageQueryDTO);
+    IPage<Category> selectPage(CategoryPageQueryDTO categoryPageQueryDTO);
 
     List<Category> selectTree(CategoryPageQueryDTO categoryPageQueryDTO);
 

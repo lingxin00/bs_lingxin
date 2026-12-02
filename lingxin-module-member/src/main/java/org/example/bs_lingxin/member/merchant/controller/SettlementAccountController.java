@@ -43,7 +43,7 @@ public class SettlementAccountController {
      * 分页查询结算账户（merchantId 非必填，不传查全部）
      */
     @GetMapping("/list")
-    public Result<?> list(@Valid SettlementAccountPageQueryDTO dto) {
+    public Result<?> list(@Valid @RequestParam SettlementAccountPageQueryDTO dto) {
         List<SettlementAccountVO> records = settlementAccountService.selectPage(dto);
         Long total = settlementAccountMapper.selectSettlementAccountCount(dto);
         return Result.success(buildPage(records, total, dto.getCurrent(), dto.getSize()));
@@ -69,7 +69,7 @@ public class SettlementAccountController {
      * 新增结算账户
      */
     @PostMapping("/add")
-    public Result<?> add(@Valid @RequestBody SettlementAccountSaveDTO dto) {
+    public Result<?> add(@Valid @RequestParam SettlementAccountSaveDTO dto) {
         settlementAccountService.add(dto);
         log.info("新增结算账户成功，merchantId={}，accountType={}", dto.getMerchantId(), dto.getAccountType());
         return Result.success();
@@ -79,7 +79,7 @@ public class SettlementAccountController {
      * 修改结算账户
      */
     @PutMapping("/{id}")
-    public Result<?> update(@PathVariable Long id, @Valid @RequestBody SettlementAccountSaveDTO dto) {
+    public Result<?> update(@PathVariable Long id, @Valid @RequestParam SettlementAccountSaveDTO dto) {
         settlementAccountService.update(id, dto);
         log.info("修改结算账户成功，id={}", id);
         return Result.success();

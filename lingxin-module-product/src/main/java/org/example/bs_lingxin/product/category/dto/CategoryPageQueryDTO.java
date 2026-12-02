@@ -15,7 +15,6 @@ import org.example.bs_lingxin.common.dto.BasePageQueryDTO;
 public class CategoryPageQueryDTO extends BasePageQueryDTO implements Serializable {
     private Long id;
     private Long parentId;
-    @NotBlank(message = "分类名称不能为空")
     private String categoryName;
     private String categoryCode;
     private String icon;

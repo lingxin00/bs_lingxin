@@ -1,4 +1,4 @@
-package org.example.bs_lingxin.framework.config;
+package org.example.bs_lingxin.framework.config.SaTokenConfig;
 
 import cn.dev33.satoken.exception.NotLoginException;
 import lombok.extern.slf4j.Slf4j;

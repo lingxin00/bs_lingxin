@@ -1,6 +1,7 @@
 package org.example.bs_lingxin.product.category.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.example.bs_lingxin.common.exception.BusinessException;
@@ -47,14 +48,13 @@ public class CategoryServiceImpl implements CategoryService {
      * 分页查询分类列表
      * */
     @Override
-    public List<Category> selectPage(CategoryPageQueryDTO categoryPageQueryDTO) {
+    public IPage<Category> selectPage(CategoryPageQueryDTO categoryPageQueryDTO) {
         // 限制最大跳转页码50页
         final long MAX_ALLOW_PAGE = 50;
-        Long current = categoryPageQueryDTO.getCurrent();
+        long current = categoryPageQueryDTO.getCurrent() == null ? 1L : categoryPageQueryDTO.getCurrent();
         if (current > MAX_ALLOW_PAGE) {
             throw new BusinessException("查询页码不能超过" + MAX_ALLOW_PAGE + "页，请增加筛选条件缩小数据集");
         }
-        Page<Category> page = new Page<>(categoryPageQueryDTO.getCurrent(),categoryPageQueryDTO.getSize());
         Category category = new Category();
         BeanUtils.copyProperties(categoryPageQueryDTO,category);
         LambdaQueryWrapper<Category> wrapper = Wrappers.lambdaQuery(Category.class)
@@ -63,11 +63,9 @@ public class CategoryServiceImpl implements CategoryService {
                 .eq(categoryPageQueryDTO.getStatus() != null,Category::getStatus,categoryPageQueryDTO.getStatus())
                 .like(StringUtils.hasText(categoryPageQueryDTO.getCategoryName()),Category::getCategoryName,categoryPageQueryDTO.getCategoryName())
                 .like(StringUtils.hasText(categoryPageQueryDTO.getCategoryCode()),Category::getCategoryCode,categoryPageQueryDTO.getCategoryCode());
-        List<Category> categories = categoryMapper.selectPage(page,wrapper);
-        if(categories.isEmpty()){
-            throw new BusinessException("暂无数据");
-        }
-        return categories;
+        Page<Category> page = new Page<Category>(current,categoryPageQueryDTO.getSize());
+        Page<Category> result = categoryMapper.selectPage(page, wrapper);
+        return result;
     }
 
     /**
@@ -77,7 +75,7 @@ public class CategoryServiceImpl implements CategoryService {
     public Category selectId(Long id) {
         Category categoryId = categoryMapper.selectById(id);
         if (categoryId == null){
-            throw new BusinessException("该分类已经存在");
+            throw new BusinessException("该分类不存在");
         }
         return categoryId;
     }
@@ -115,7 +113,7 @@ public class CategoryServiceImpl implements CategoryService {
     public void categorydelect(Long id) {
         selectcategory(id);
         if (categoryMapper.deleteById(id) == 0){
-            throw new BusinessException("商家删除失败");
+            throw new BusinessException("商品分类删除失败");
         }
     }
 

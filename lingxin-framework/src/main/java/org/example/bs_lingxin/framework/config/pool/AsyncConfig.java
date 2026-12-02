@@ -19,7 +19,7 @@ public class AsyncConfig {
     @Bean("logExecutor")
     public Executor logExecutor(){
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(15);       // 核心线程数：常驻线程，空闲也不回收，撑住日常写库量
+        executor.setCorePoolSize(3);       // 核心线程数：常驻线程，空闲也不回收，撑住日常写库量
         executor.setMaxPoolSize(30);        // 最大线程数：核心线程的 2 倍，队列满后才扩容到 30 个
         executor.setQueueCapacity(500);     // 阻塞队列容量：核心线程忙时先排队，最多排 500 个日志任务
         executor.setKeepAliveSeconds(60);   // 非核心线程空闲 60 秒后回收
