@@ -2,6 +2,7 @@ package org.example.bs_lingxin.product.promotion.vo;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
+import org.example.bs_lingxin.product.promotion.entity.ProductPromotion;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -38,4 +39,17 @@ public class ProductPromotionVO implements Serializable {
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createTime;
+
+    /**
+     * 实体转 VO：只挑关联表自身字段。
+     * productId / productName / skuCode / specAttrs / originalPrice / promotionName 为跨表展示字段，需 Service 另行填充。
+     */
+    public ProductPromotionVO(ProductPromotion productPromotion) {
+        this.id = productPromotion.getId();
+        this.skuId = productPromotion.getSkuId();
+        this.promotionId = productPromotion.getPromotionId();
+        this.promotionPrice = productPromotion.getPromotionPrice();
+        this.limitQuantity = productPromotion.getLimitQuantity();
+        this.createTime = productPromotion.getCreateTime();
+    }
 }

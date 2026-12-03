@@ -4,17 +4,17 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.example.bs_lingxin.common.exception.BusinessException;
-import org.example.bs_lingxin.product.product.dto.ProductSaveDTO;
 import org.example.bs_lingxin.product.product.dto.ProductSkuPageQueryDTO;
 import org.example.bs_lingxin.product.product.dto.ProductSkuSaveDTO;
 import org.example.bs_lingxin.product.product.entity.ProductSku;
 import org.example.bs_lingxin.product.product.mapper.ProductSkuMapper;
 import org.example.bs_lingxin.product.product.service.ProductSkuService;
 import org.springframework.beans.BeanUtils;
+import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import java.util.List;
-
+@Service
 public class ProductSkuServiceImpl implements ProductSkuService {
 
     private final ProductSkuMapper productSkuMapper;

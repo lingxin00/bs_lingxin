@@ -3,6 +3,7 @@ package org.example.bs_lingxin.product.promotion.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import org.example.bs_lingxin.product.promotion.entity.Promotion;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -40,4 +41,21 @@ public class PromotionSaveDTO implements Serializable {
     private LocalDateTime endTime;
 
     private Integer status; //0未开始 1进行中 2结束 3取消
+
+    /**
+     * DTO 转实体：新增 / 修改时由入参构造实体。
+     * isDeleted、createTime、updateTime 由框架填充，不在此设置。
+     */
+    public Promotion toEntity() {
+        Promotion promotion = new Promotion();
+        promotion.setId(this.id);
+        promotion.setPromotionName(this.promotionName);
+        promotion.setPromotionCode(this.promotionCode);
+        promotion.setPromotionType(this.promotionType);
+        promotion.setRuleConfig(this.ruleConfig);
+        promotion.setStartTime(this.startTime);
+        promotion.setEndTime(this.endTime);
+        promotion.setStatus(this.status);
+        return promotion;
+    }
 }

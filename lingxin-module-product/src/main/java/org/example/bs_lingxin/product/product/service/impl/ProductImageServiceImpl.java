@@ -3,16 +3,16 @@ package org.example.bs_lingxin.product.product.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.example.bs_lingxin.common.exception.BusinessException;
 import org.example.bs_lingxin.product.product.dto.ProductImageSaveDTO;
-import org.example.bs_lingxin.product.product.dto.ProductSaveDTO;
 import org.example.bs_lingxin.product.product.entity.ProductImage;
 import org.example.bs_lingxin.product.product.mapper.ProductImageMapper;
 import org.example.bs_lingxin.product.product.service.ProductImageService;
 import org.springframework.beans.BeanUtils;
+import org.springframework.stereotype.Service;
 
 import java.util.Collections;
 import java.util.List;
 
-
+@Service
 public class ProductImageServiceImpl implements ProductImageService {
 
     private final ProductImageMapper productImageMapper;

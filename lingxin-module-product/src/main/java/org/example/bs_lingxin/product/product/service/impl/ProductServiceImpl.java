@@ -11,8 +11,10 @@ import org.example.bs_lingxin.product.product.entity.Product;
 import org.example.bs_lingxin.product.product.mapper.ProductMapper;
 import org.example.bs_lingxin.product.product.service.ProductService;
 import org.springframework.beans.BeanUtils;
+import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+@Service
 public class ProductServiceImpl implements ProductService {
 
     private final ProductMapper productMapper;
