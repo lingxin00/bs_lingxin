@@ -1,6 +1,7 @@
 package org.example.bs_lingxin.trade.order.vo;
 
 import lombok.Data;
+import org.example.bs_lingxin.trade.order.entity.OrderItem;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -21,4 +22,17 @@ public class OrderItemVO implements Serializable {
     private Integer quantity;
     private BigDecimal price;
     private BigDecimal totalPrice;
+
+    /**
+     * 实体转 VO：isDeleted、createTime、updateTime 不外泄
+     */
+    public OrderItemVO(OrderItem orderItem) {
+        this.id = orderItem.getId();
+        this.subOrderId = orderItem.getSubOrderId();
+        this.skuId = orderItem.getSkuId();
+        this.skuSnapshot = orderItem.getSkuSnapshot();
+        this.quantity = orderItem.getQuantity();
+        this.price = orderItem.getPrice();
+        this.totalPrice = orderItem.getTotalPrice();
+    }
 }

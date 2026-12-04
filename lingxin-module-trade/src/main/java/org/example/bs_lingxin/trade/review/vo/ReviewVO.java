@@ -2,6 +2,7 @@ package org.example.bs_lingxin.trade.review.vo;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
+import org.example.bs_lingxin.trade.review.entity.Review;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -29,4 +30,22 @@ public class ReviewVO implements Serializable {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createTime;
     private List<ReviewVO> childReviewList;
+
+    /**
+     * 实体转 VO：isDeleted、updateTime 不外泄；nickname 为跨表字段、childReviewList 由 Service 组装
+     */
+    public ReviewVO(Review review) {
+        this.id = review.getId();
+        this.orderItemId = review.getOrderItemId();
+        this.parentReviewId = review.getParentReviewId();
+        this.userId = review.getUserId();
+        this.skuId = review.getSkuId();
+        this.reviewType = review.getReviewType();
+        this.rating = review.getRating();
+        this.content = review.getContent();
+        this.images = review.getImages();
+        this.isAnonymous = review.getIsAnonymous();
+        this.status = review.getStatus();
+        this.createTime = review.getCreateTime();
+    }
 }

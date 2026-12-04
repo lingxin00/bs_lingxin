@@ -21,8 +21,14 @@ public class PaymentPageQueryDTO extends BasePageQueryDTO implements Serializabl
     @Serial
     private static final long serialVersionUID = 1L; //版本号
 
+    //支付记录ID，精确匹配
+    private Long id;
+    //内部支付流水号，精确匹配
+    private String paymentNo;
     //订单号，精确匹配
     private String orderNo;
+    //支付用户ID，精确匹配
+    private Long userId;
     //支付状态 0待付 1成功 2失败 3已退款
     private Integer payStatus;
     //支付方式 WECHAT / ALIPAY / BALANCE

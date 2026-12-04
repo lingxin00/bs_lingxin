@@ -2,6 +2,7 @@ package org.example.bs_lingxin.trade.review.dto;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import org.example.bs_lingxin.trade.review.entity.Review;
 
 import java.io.Serializable;
 import java.util.List;
@@ -20,4 +21,18 @@ public class ReviewCreateDTO implements Serializable {
     private String content;
     private List<String> images;
     private Integer isAnonymous;
+
+    /**
+     * DTO 转实体：初评时由入参构造评价。
+     * userId 由 Service 从 token 写入；reviewType=1、parentReviewId=null（初评）、status、isDeleted、createTime、updateTime 由 Service/框架填充。
+     */
+    public Review toEntity() {
+        Review review = new Review();
+        review.setOrderItemId(this.orderItemId);
+        review.setRating(this.rating);
+        review.setContent(this.content);
+        review.setImages(this.images);
+        review.setIsAnonymous(this.isAnonymous);
+        return review;
+    }
 }

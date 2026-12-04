@@ -2,6 +2,7 @@ package org.example.bs_lingxin.trade.aftersale.dto;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import org.example.bs_lingxin.trade.aftersale.entity.ReturnOrder;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -22,4 +23,19 @@ public class ReturnOrderCreateDTO implements Serializable {
     private String description;
     private List<String> images;
     private BigDecimal returnAmount;
+
+    /**
+     * DTO 转实体：发起售后时由入参构造售后单。
+     * userId 由 Service 从 token 写入；returnNo、status、审核字段、isDeleted、createTime、updateTime 由框架/Service 填充。
+     */
+    public ReturnOrder toEntity() {
+        ReturnOrder returnOrder = new ReturnOrder();
+        returnOrder.setOrderItemId(this.orderItemId);
+        returnOrder.setReturnType(this.returnType);
+        returnOrder.setReason(this.reason);
+        returnOrder.setDescription(this.description);
+        returnOrder.setImages(this.images);
+        returnOrder.setReturnAmount(this.returnAmount);
+        return returnOrder;
+    }
 }

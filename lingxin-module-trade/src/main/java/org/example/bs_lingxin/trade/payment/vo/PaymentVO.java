@@ -2,6 +2,7 @@ package org.example.bs_lingxin.trade.payment.vo;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
+import org.example.bs_lingxin.trade.payment.entity.Payment;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -33,4 +34,21 @@ public class PaymentVO implements Serializable {
     private LocalDateTime createTime;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updateTime;
+
+    /**
+     * 实体转 VO：callbackData 为对账内部数据，不外泄；isDeleted 不外泄
+     */
+    public PaymentVO(Payment payment) {
+        this.id = payment.getId();
+        this.paymentNo = payment.getPaymentNo();
+        this.orderNo = payment.getOrderNo();
+        this.userId = payment.getUserId();
+        this.payAmount = payment.getPayAmount();
+        this.payMethod = payment.getPayMethod();
+        this.payStatus = payment.getPayStatus();
+        this.thirdPartyOrder = payment.getThirdPartyOrder();
+        this.payTime = payment.getPayTime();
+        this.createTime = payment.getCreateTime();
+        this.updateTime = payment.getUpdateTime();
+    }
 }

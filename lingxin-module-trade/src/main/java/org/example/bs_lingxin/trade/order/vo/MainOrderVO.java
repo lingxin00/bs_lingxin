@@ -2,6 +2,7 @@ package org.example.bs_lingxin.trade.order.vo;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
+import org.example.bs_lingxin.trade.order.entity.MainOrder;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -33,4 +34,22 @@ public class MainOrderVO implements Serializable {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime finishTime;
     private List<SubOrderVO> subOrderList;
+
+    /**
+     * 实体转 VO：paymentId、isDeleted、createTime、updateTime 不外泄；subOrderList 由 Service 组装
+     */
+    public MainOrderVO(MainOrder mainOrder) {
+        this.id = mainOrder.getId();
+        this.orderNo = mainOrder.getOrderNo();
+        this.userId = mainOrder.getUserId();
+        this.addressSnapshot = mainOrder.getAddressSnapshot();
+        this.totalAmount = mainOrder.getTotalAmount();
+        this.payAmount = mainOrder.getPayAmount();
+        this.orderStatus = mainOrder.getOrderStatus();
+        this.payStatus = mainOrder.getPayStatus();
+        this.remark = mainOrder.getRemark();
+        this.payTime = mainOrder.getPayTime();
+        this.cancelTime = mainOrder.getCancelTime();
+        this.finishTime = mainOrder.getFinishTime();
+    }
 }

@@ -2,6 +2,7 @@ package org.example.bs_lingxin.trade.cart.vo;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
+import org.example.bs_lingxin.trade.cart.entity.Cart;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -46,4 +47,18 @@ public class CartVO implements Serializable {
     private LocalDateTime createTime;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updateTime;
+
+    /**
+     * 实体转 VO：只挑购物车表自身字段。
+     * 跨表字段（productId/productName/specAttrs/image/price/promotionPrice/stock/skuStatus/merchantId/merchantName/subtotal）需 Service 关联后填充。
+     */
+    public CartVO(Cart cart) {
+        this.id = cart.getId();
+        this.userId = cart.getUserId();
+        this.skuId = cart.getSkuId();
+        this.quantity = cart.getQuantity();
+        this.selected = cart.getSelected();
+        this.createTime = cart.getCreateTime();
+        this.updateTime = cart.getUpdateTime();
+    }
 }

@@ -2,6 +2,7 @@ package org.example.bs_lingxin.trade.aftersale.vo;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
+import org.example.bs_lingxin.trade.aftersale.entity.ReturnOrder;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -36,4 +37,26 @@ public class ReturnOrderVO implements Serializable {
     private LocalDateTime receiveGoodsTime;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createTime;
+
+    /**
+     * 实体转 VO：isDeleted、updateTime 不外泄；nickname 为跨表字段，需 Service 另行填充
+     */
+    public ReturnOrderVO(ReturnOrder returnOrder) {
+        this.id = returnOrder.getId();
+        this.returnNo = returnOrder.getReturnNo();
+        this.orderItemId = returnOrder.getOrderItemId();
+        this.userId = returnOrder.getUserId();
+        this.returnType = returnOrder.getReturnType();
+        this.reason = returnOrder.getReason();
+        this.description = returnOrder.getDescription();
+        this.images = returnOrder.getImages();
+        this.returnAmount = returnOrder.getReturnAmount();
+        this.status = returnOrder.getStatus();
+        this.auditRemark = returnOrder.getAuditRemark();
+        this.auditorId = returnOrder.getAuditorId();
+        this.auditTime = returnOrder.getAuditTime();
+        this.refundTime = returnOrder.getRefundTime();
+        this.receiveGoodsTime = returnOrder.getReceiveGoodsTime();
+        this.createTime = returnOrder.getCreateTime();
+    }
 }

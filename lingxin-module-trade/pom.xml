@@ -18,6 +18,20 @@
             <groupId>org.example</groupId>
             <artifactId>lingxin-common</artifactId>
         </dependency>
+        <!-- 鉴权：Controller 用 StpUtil 从 token 解析当前用户ID -->
+        <dependency>
+            <groupId>org.example</groupId>
+            <artifactId>lingxin-framework</artifactId>
+        </dependency>
+        <!-- 下单需要读 SKU 价格/商品商家、收货地址快照 -->
+        <dependency>
+            <groupId>org.example</groupId>
+            <artifactId>lingxin-module-product</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.example</groupId>
+            <artifactId>lingxin-module-member</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-spring-boot4-starter</artifactId>

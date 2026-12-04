@@ -1,6 +1,7 @@
 package org.example.bs_lingxin.trade.payment.vo;
 
 import lombok.Data;
+import org.example.bs_lingxin.trade.payment.entity.Payment;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -24,4 +25,14 @@ public class PaymentCreateVO implements Serializable {
 
     //支付跳转参数：微信返回 prepay_id 等，支付宝返回表单串，前端直接使用
     private Map<String, Object> payParams;
+
+    /**
+     * 实体转 VO：基础字段取自支付单实体；payParams 由 Service 调用第三方支付后填充
+     */
+    public PaymentCreateVO(Payment payment) {
+        this.paymentNo = payment.getPaymentNo();
+        this.orderNo = payment.getOrderNo();
+        this.payAmount = payment.getPayAmount();
+        this.payMethod = payment.getPayMethod();
+    }
 }

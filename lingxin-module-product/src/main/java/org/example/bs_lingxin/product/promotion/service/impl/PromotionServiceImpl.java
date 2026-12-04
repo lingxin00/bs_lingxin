@@ -95,7 +95,7 @@ public class PromotionServiceImpl implements PromotionService {
         BeanUtils.copyProperties(promotionSaveDTO,promotion);
         int insert = promotionMapper.updateById(promotion);
         if (insert <= 0){
-            throw new BusinessException("新建失败");
+            throw new BusinessException("修改失败");
         }
     }
 
