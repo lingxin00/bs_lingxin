@@ -27,7 +27,6 @@ import java.util.regex.Pattern;
 
 /**
  * 操作日志切面
- *
  * 拦截标注了 {@link OperationRecord} 的方法，采集请求信息、登录人、耗时和异常，
  * 交给 {@link OperationLogService} 异步落库。日志记录失败不影响业务返回。
  */
@@ -60,7 +59,7 @@ public class OperationService {
 
     /**
      * 环绕通知
-     *
+     * <p>
      * 日志放在 finally 里：目标方法正常返回、抛异常都会记录，
      * 否则「删除失败」「修改报错」这类最需要留痕的操作反而没有日志。
      */
@@ -86,7 +85,6 @@ public class OperationService {
 
     /**
      * 组装并提交日志
-     *
      * 请求上下文来自 ThreadLocal，必须在业务线程取完再交给异步方法。
      *
      * @param costTime 目标方法耗时（毫秒），不含写库时间
@@ -133,7 +131,6 @@ public class OperationService {
 
     /**
      * 取当前操作的管理员ID
-     *
      * 未登录、token 失效、或是商家/用户身份时一律返回 null，不能抛异常，
      * 否则整条操作日志会丢失。
      */
@@ -141,12 +138,11 @@ public class OperationService {
         if (!StpUtil.isLogin()) {
             return null;
         }
-        return LoginDevice.ADMIN.equals(StpUtil.getLoginDevice()) ? StpUtil.getLoginIdAsLong() : null;
+        return LoginDevice.ADMIN.equals(StpUtil.getLoginDeviceType()) ? StpUtil.getLoginIdAsLong() : null;
     }
 
     /**
      * 取方法上的注解
-     *
      * 走接口代理时 {@code signature.getMethod()} 拿到的是接口方法，
      * 注解一般标在实现类上，所以取不到时再回退到目标对象查一次。
      */
@@ -196,7 +192,6 @@ public class OperationService {
 
     /**
      * 获取IP
-     *
      * X-Forwarded-For 可能是「客户端IP, 代理1, 代理2」，取第一段才是客户端真实地址。
      * */
     private String getIpAddr(HttpServletRequest request){

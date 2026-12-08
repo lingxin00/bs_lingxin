@@ -18,7 +18,7 @@ public class SaTokenConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(new SaInterceptor(handle -> {
+        registry.addInterceptor(new SaInterceptor(_ -> {
                     // 1. 校验登录：没带 token / token 失效直接抛 NotLoginException
                     StpUtil.checkLogin();
                     // 2. 校验端：token 里的 device 必须和请求路径前缀对应的端一致
@@ -26,25 +26,17 @@ public class SaTokenConfig implements WebMvcConfigurer {
                 }))
                 .addPathPatterns("/**")         //拦截对象为/下的所有接口
                 // 放行免登录接口：管理员登录、用户登录、用户注册、商家登录
-                .excludePathPatterns("/api/admin/login", "/api/user/login", "/api/user/register", "/api/merchant/login");
+                .excludePathPatterns("/api/admin/login", "/api/user/login", "/api/user/register", "/api/merchant/login","/upload/**");
     }
 
     /**
      * 按路径前缀校验登录端
-     *
-     * admin / merchant / user 三端共用同一个 StpUtil，不校验 device 的话：
-     * 商家 token 能调 /api/user/info，用户 token 能调 /api/user/page 拉全站用户。
-     *
-     * 注意 /api/merchant/** 和 /api/user/** 里混了两类接口：
-     * - info / profile / logout 是本人自助，只认本端身份
-     * - page / {id} / status / add 是后台管理，只认管理端身份
-     * /api/user-address/** 全部是用户自助，/api/admin/** 全部是管理端。
      */
     private void checkDevice(String path) {
         if (path == null) {
             return;
         }
-        String device = StpUtil.getLoginDevice();
+        String device = StpUtil.getLoginDeviceType();
 
         if (path.startsWith("/api/admin/") && !LoginDevice.ADMIN.equals(device)) {
             throw new BusinessException("当前登录身份不能访问管理端接口", 403);

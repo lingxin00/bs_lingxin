@@ -3,6 +3,16 @@ spring:
     active: dev
   application:
     name: bs_lingxin
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 5MB
+      max-request-size: 20MB
+
+lingxin:
+  file:
+    dir: ./uploads/
+    url-prefix: /upload
 
 mybatis-plus:
   # 多模块下必须用 classpath*，否则只能扫到当前 jar 内的 XML
