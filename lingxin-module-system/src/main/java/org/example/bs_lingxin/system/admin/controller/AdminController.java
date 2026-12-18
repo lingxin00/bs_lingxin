@@ -1,8 +1,9 @@
 package org.example.bs_lingxin.system.admin.controller;
 
-import cn.dev33.satoken.stp.SaLoginModel;
+
 import cn.dev33.satoken.stp.SaTokenInfo;
 import cn.dev33.satoken.stp.StpUtil;
+import cn.dev33.satoken.stp.parameter.SaLoginParameter;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.example.bs_lingxin.common.Result;
@@ -28,7 +29,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,14 +53,13 @@ public class AdminController {
 
     /**
      * 管理员登录
-     *
      * 登录时写入 device=admin，拦截器据此拒绝管理端 token 访问商家端/用户端接口
      * */
     @PostMapping("/login")
     public Result<?> login(@Valid @RequestBody AdminLoginDTO adminLoginDTO){
         Admin admin = adminService.login(adminLoginDTO);
         log.info("管理员登录成功，userId={},username={}",admin.getId(),admin.getUsername());
-        StpUtil.login(admin.getId(), new SaLoginModel().setDevice(LoginDevice.ADMIN));
+        StpUtil.login(admin.getId(), new SaLoginParameter().setDeviceType(LoginDevice.ADMIN));
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
         AdminLoginVO adminLoginVO = new AdminLoginVO(admin, tokenInfo);
         // Redis key：admin:online:token
@@ -110,10 +109,6 @@ public class AdminController {
 
     /**
      * 超级管理员修改其他管理员（目标 id 走路径变量）
-     *
-     * 与 PUT /profile 的区别：那边只能改自己、且改不了 username/status/roleId；
-     * 这里由管理端调用，可以指定任意管理员，账号、状态、角色都能改。
-     * 路径加 \d+ 约束，避免和 /profile 这类字面量路径抢匹配。
      * */
     @OperationRecord(module = "管理员操作",type = "修改", desc = "修改其他管理员")
     @PutMapping("/{id:\\d+}")

@@ -1,8 +1,9 @@
 package org.example.bs_lingxin.member.user.controller;
 
-import cn.dev33.satoken.stp.SaLoginModel;
+
 import cn.dev33.satoken.stp.SaTokenInfo;
 import cn.dev33.satoken.stp.StpUtil;
+import cn.dev33.satoken.stp.parameter.SaLoginParameter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
@@ -30,7 +31,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,7 +38,7 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * 前端用户接口（C 端消费者）
- *
+
  * 登录流程与 MerchantController 一致：StpUtil.login → 取 token → 转 VO → 写 Redis 在线态。
  */
 @Slf4j
@@ -71,7 +71,7 @@ public class UserController {
         User user = userService.login(dto, resolveIp(request));
 
         // 写入 device=user，拦截器据此拒绝用户 token 访问管理端/商家端接口
-        StpUtil.login(user.getId(), new SaLoginModel().setDevice(LoginDevice.USER));
+        StpUtil.login(user.getId(), new SaLoginParameter().setDeviceType(LoginDevice.USER));
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
         UserLoginVO vo = new UserLoginVO(user, tokenInfo);
 

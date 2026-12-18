@@ -42,3 +42,26 @@ spring:
     virtual-host: /
     publisher-confirm-type: correlated
     publisher-returns: true
+
+cpolar:
+    auto-start: true
+    # 换成你实际的安装路径
+    exe-path:
+    local-port: 8624
+    web-ui: http://127.0.0.1:9200/api/v1
+    email:            #网页登录账号
+    password:         #网页登录密码
+    tunnel-name:      #隧道名称
+
+
+alipay:
+  # 沙箱应用的 APPID
+  app-id:
+  # 应用私钥
+  private-key:
+  # 沙箱支付宝公钥
+  public-key:
+  # 沙箱 OpenAPI 网关
+  gateway-url:
+  # 仅作兜底：cpolar 本地接口读不到域名时才用。日常不用改。
+  public-base-url:

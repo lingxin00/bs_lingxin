@@ -6,7 +6,7 @@ import lombok.Getter;
  * */
 @Getter
 public class BusinessException extends RuntimeException{
-    private Integer code;
+    private final Integer code;
 
     public BusinessException(String message, Integer code) {
         super(message);

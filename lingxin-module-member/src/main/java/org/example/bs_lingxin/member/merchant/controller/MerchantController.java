@@ -1,8 +1,9 @@
 package org.example.bs_lingxin.member.merchant.controller;
 
-import cn.dev33.satoken.stp.SaLoginModel;
+
 import cn.dev33.satoken.stp.SaTokenInfo;
 import cn.dev33.satoken.stp.StpUtil;
+import cn.dev33.satoken.stp.parameter.SaLoginParameter;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.example.bs_lingxin.common.Result;
@@ -20,7 +21,6 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.bind.annotation.*;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,7 +50,7 @@ public class MerchantController {
     public Result<?> login(@Valid @RequestParam MerchantLoginDTO merchantLoginDTO){
         Merchant merchant = merchantService.login(merchantLoginDTO);
         log.info("商家登录成功，userId={},username={}",merchant.getId(),merchant.getUsername());
-        StpUtil.login(merchant.getId(), new SaLoginModel().setDevice(LoginDevice.MERCHANT));
+        StpUtil.login(merchant.getId(), new SaLoginParameter().setDeviceType(LoginDevice.MERCHANT));
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
         MerchantLoginVO merchantLoginVO = new MerchantLoginVO(merchant,tokenInfo);
         String redisKey = "merchant:online:" + tokenInfo.getTokenValue();

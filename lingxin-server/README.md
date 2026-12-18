@@ -11,7 +11,7 @@
 | 职责 | 内容 |
 |---|---|
 | 应用启动 | `BsLingxinApplication` 启动类 |
-| 全局配置 | `application.yml`，以及本地的 `application-dev.yml`（不提交） |
+| 全局配置 | `application.yml`，以及本地的 `application-dev.yml.template`（不提交） |
 | 依赖聚合 | 声明依赖全部业务模块，决定哪些模块最终进入 jar |
 | 打包出口 | 唯一产出可运行 jar 的模块 |
 
@@ -25,7 +25,7 @@
 |---|---|
 | 启动类 | `BsLingxinApplication` |
 | 主配置 | `application.yml`，提交仓库 |
-| 本地配置模板 | `application-dev.yml.template`，复制成同目录下的 `application-dev.yml` 后填写 |
+| 本地配置模板 | `application-dev.yml.template`，复制成同目录下的 `application-dev.yml.template` 后填写 |
 | 测试 | `BsLingxinApplicationTests` 的 `contextLoads` |
 | 冗余文件 | `application.properties`，空文件，可删 |
 
@@ -60,7 +60,7 @@ spring:
     name: bs_lingxin
 ```
 
-`active: dev` 意味着启动时会加载 `application-dev.yml` 覆盖主配置。**这个文件不存在时，应用仍能启动，但没有任何数据源配置，一访问数据库就报错。**
+`active: dev` 意味着启动时会加载 `application-dev.yml.template` 覆盖主配置。**这个文件不存在时，应用仍能启动，但没有任何数据源配置，一访问数据库就报错。**
 
 ### MyBatis-Plus
 
@@ -109,9 +109,9 @@ sa-token:
 
 ## 五、本地启动步骤
 
-1. 把 `application-dev.yml.template` 复制一份、改名为 `application-dev.yml`，两者放在同一个 `resources` 目录下。
+1. 把 `application-dev.yml.template` 复制一份、改名为 `application-dev.yml.template`，两者放在同一个 `resources` 目录下。
 
-2. `application-dev.yml` 至少需要：MySQL 连接、Redis 连接（Sa-Token 与在线管理员缓存都依赖 Redis）。
+2. `application-dev.yml.template` 至少需要：MySQL 连接、Redis 连接（Sa-Token 与在线管理员缓存都依赖 Redis）。
 
 3. 启动方式二选一：
 
@@ -195,5 +195,5 @@ java -jar bs_lingxin.jar --spring.profiles.active=prod
 - `application.properties` 是空文件，可删除避免混淆。
 - 尚无 `application-prod.yml`，上线前需要补（数据源、Redis、Sa-Token 的 `is-concurrent`、日志级别）。
 - `spring-boot-starter-amqp` 已引入但代码中无任何 `RabbitTemplate` / `@RabbitListener`，未使用时建议移除，减少启动开销与依赖体积。
-- `application-dev.yml` 目前不存在，因此 `mvn test` 的 `contextLoads` 会因缺数据源失败，属预期现象。
+- `application-dev.yml.template` 目前不存在，因此 `mvn test` 的 `contextLoads` 会因缺数据源失败，属预期现象。
 - 如果确定用 Nginx 反向代理，需要补 `server.forward-headers-strategy`，否则 `getRemoteAddr()` 只能拿到 Nginx 的地址，操作日志里的 IP 会全是代理机。

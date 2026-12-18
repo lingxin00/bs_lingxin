@@ -35,11 +35,18 @@
         <mybatis-plus.version>3.5.18.1</mybatis-plus.version>
         <sa-token.version>1.46.0</sa-token.version>
         <fastjson2.version>2.0.66</fastjson2.version>
+        <alipay-sdk.version>4.11.54.ALL</alipay-sdk.version>
     </properties>
 
     <!-- 只锁版本，不引入依赖；每个模块按需声明 -->
     <dependencyManagement>
         <dependencies>
+            <!-- 支付宝沙箱-->
+            <dependency>
+                <groupId>com.alipay.sdk</groupId>
+                <artifactId>alipay-sdk-java</artifactId>
+                <version>${alipay-sdk.version}</version>
+            </dependency>
             <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>mybatis-plus-spring-boot4-starter</artifactId>

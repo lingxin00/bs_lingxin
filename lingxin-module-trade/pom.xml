@@ -14,6 +14,11 @@
     <description>交易域：购物车、订单、支付流水、评价与售后</description>
 
     <dependencies>
+        <!--  支付宝沙箱   -->
+        <dependency>
+            <groupId>com.alipay.sdk</groupId>
+            <artifactId>alipay-sdk-java</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.example</groupId>
             <artifactId>lingxin-common</artifactId>
