@@ -125,4 +125,25 @@ public class MainOrderServiceImpl implements MainOrderService {
             throw new BusinessException("新增失败");
         }
     }
+
+    /**
+     * 修改订单
+     * */
+    @Override
+    public void updateOrder(OrderCreateDTO orderCreateDTO) {
+        Long userId = StpUtil.getLoginIdAsLong();
+        LambdaQueryWrapper<MainOrder> wrapper = Wrappers.lambdaQuery(MainOrder.class)
+                .eq(MainOrder::getUserId, userId)
+                .eq(orderCreateDTO.getId() != null, MainOrder::getId, orderCreateDTO.getId())
+                .eq(StringUtils.hasText(orderCreateDTO.getOrderNo()), MainOrder::getOrderNo, orderCreateDTO.getOrderNo())
+                .eq(orderCreateDTO.getOrderStatus() != null, MainOrder::getOrderStatus, orderCreateDTO.getOrderStatus())
+                .eq(orderCreateDTO.getPayStatus() != null, MainOrder::getPayStatus, orderCreateDTO.getPayStatus())
+                .ge(orderCreateDTO.getCreateTimeStart() != null, MainOrder::getCreateTime, orderCreateDTO.getCreateTimeStart())
+                .le(orderCreateDTO.getCreateTimeEnd() != null, MainOrder::getCreateTime, orderCreateDTO.getCreateTimeEnd())
+                .orderByDesc(MainOrder::getCreateTime);
+        int update = mainOrderMapper.update(wrapper);
+        if (update <= 0){
+            throw new BusinessException("修改失败");
+        }
+    }
 }

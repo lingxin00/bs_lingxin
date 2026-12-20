@@ -1,4 +1,4 @@
-package org.example.bs_lingxin.trade.payment.service.impl;
+package org.example.bs_lingxin.trade.payment.service;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;

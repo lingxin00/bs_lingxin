@@ -1,5 +1,7 @@
 package org.example.bs_lingxin.trade.payment.config;
 
+import com.alipay.api.AlipayClient;
+import com.alipay.api.DefaultAlipayClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,8 +18,8 @@ public class AlipayPayConfig {
     private String gateWayUrl;
 
     @Bean
-    public AlipayCline alipayCline(){
+    public AlipayClient alipayClient(){
         // 第 4 参数是响应格式，第 5 参数字符集，第 6 参数支付宝公钥，第 7 参数签名算法
-        return new DefaultAlipayCline(gateWayUrl,appId,privateKey,"json","UTF-8",publicKey,"RSA2");
+        return new DefaultAlipayClient(gateWayUrl,appId,privateKey,"json","UTF-8",publicKey,"RSA2");
     }
 }

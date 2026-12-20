@@ -16,4 +16,6 @@ public interface MainOrderService {
 
     void createOrder(OrderCreateDTO orderCreateDTO);
 
+    void updateOrder(OrderCreateDTO orderCreateDTO);
+
 }

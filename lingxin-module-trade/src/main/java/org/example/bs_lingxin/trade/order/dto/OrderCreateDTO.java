@@ -5,6 +5,8 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -19,4 +21,20 @@ public class OrderCreateDTO implements Serializable {
     private String remark;
     @NotEmpty(message = "请选择要下单的商品")
     private List<Long> cartItemIds;
+    //主订单ID，精确匹配
+    private Long id;
+    //订单号，精确匹配
+    private String orderNo;
+    //下单用户ID，精确匹配
+    private Long userId;
+    //订单状态 0待支付 1已支付 2已发货 3完成 4取消 5售后
+    private Integer orderStatus;
+    //支付状态 0未付 1已付 2已退款
+    private Integer payStatus;
+    private BigDecimal amount;
+
+    //下单时间 - 起（含）
+    private LocalDateTime createTimeStart;
+    //下单时间 - 止（含）
+    private LocalDateTime createTimeEnd;
 }
