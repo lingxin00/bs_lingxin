@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.framework.config.SaTokenConfig;
 
+import org.example.bs_lingxin.common.enums.ResultCode;
 import cn.dev33.satoken.context.SaHolder;
 import cn.dev33.satoken.interceptor.SaInterceptor;
 import cn.dev33.satoken.stp.StpUtil;
@@ -26,7 +27,11 @@ public class SaTokenConfig implements WebMvcConfigurer {
                 }))
                 .addPathPatterns("/**")         //拦截对象为/下的所有接口
                 // 放行免登录接口：管理员登录、用户登录、用户注册、商家登录
-                .excludePathPatterns("/api/admin/login", "/api/user/login", "/api/user/register", "/api/merchant/login","/upload/**");
+                .excludePathPatterns("/api/admin/login",
+                                     "/api/user/login",
+                                     "/api/user/register",
+                                     "/api/merchant/login",
+                                     "/upload/**");
     }
 
     /**
@@ -39,7 +44,7 @@ public class SaTokenConfig implements WebMvcConfigurer {
         String device = StpUtil.getLoginDeviceType();
 
         if (path.startsWith("/api/admin/") && !LoginDevice.ADMIN.equals(device)) {
-            throw new BusinessException("当前登录身份不能访问管理端接口", 403);
+            throw new BusinessException(ResultCode.LOGIN_DEVICE_MISMATCH);
         }
 
         if (path.startsWith("/api/merchant/")) {
@@ -57,6 +62,10 @@ public class SaTokenConfig implements WebMvcConfigurer {
         }
     }
 
+
+    /**
+     *  判断放行路径
+     */
     private boolean isOneOf(String path, String... candidates) {
         for (String candidate : candidates) {
             if (candidate.equals(path)) {
@@ -66,9 +75,12 @@ public class SaTokenConfig implements WebMvcConfigurer {
         return false;
     }
 
+    /**
+     *  登录身份判断
+     */
     private void requireDevice(String device, String expected) {
         if (!expected.equals(device)) {
-            throw new BusinessException("当前登录身份不能访问该接口", 403);
+            throw new BusinessException(ResultCode.LOGIN_DEVICE_MISMATCH);
         }
     }
 }

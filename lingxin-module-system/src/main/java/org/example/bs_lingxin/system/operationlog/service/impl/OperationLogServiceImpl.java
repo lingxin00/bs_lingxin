@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.system.operationlog.service.impl;
 
+import org.example.bs_lingxin.common.enums.ResultCode;
 import lombok.extern.slf4j.Slf4j;
 import org.example.bs_lingxin.system.operationlog.dto.OperationLogPageQueryDTO;
 import org.example.bs_lingxin.system.operationlog.entity.OperationLog;
@@ -55,19 +56,19 @@ public class OperationLogServiceImpl implements OperationLogService {
         Long size = dto.getSize();
 
         if (current == null || current < 1) {
-            throw new BusinessException("页码不能小于1");
+            throw new BusinessException(ResultCode.PAGE_INVALID);
         }
         if (size == null || size < 1) {
-            throw new BusinessException("每页条数不能小于1");
+            throw new BusinessException(ResultCode.PAGE_SIZE_INVALID);
         }
         if (current > MAX_ALLOW_PAGE) {
-            throw new BusinessException("查询页码不能超过" + MAX_ALLOW_PAGE + "页，请增加筛选条件缩小数据集");
+            throw new BusinessException(ResultCode.PAGE_TOO_LARGE);
         }
 
         List<OperationLog> logs = operationLogMapper.selectOperationLogPageOffset(dto);
 
         if (logs == null) {
-            throw new BusinessException("操作日志数据为空");
+            throw new BusinessException(ResultCode.DATA_EMPTY);
         }
         return logs;
     }

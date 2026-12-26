@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.member.user.service.impl;
 
+import org.example.bs_lingxin.common.enums.ResultCode;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -60,7 +61,7 @@ public class UserAddressServiceImpl implements UserAddressService {
                 .last("LIMIT 1");
         UserAddress address = userAddressMapper.selectOne(wrapper);
         if (address == null) {
-            throw new BusinessException("默认收货地址不存在", 404);
+            throw new BusinessException(ResultCode.DEFAULT_ADDRESS_NOT_FOUND);
         }
         return toVO(address);
     }
@@ -88,7 +89,7 @@ public class UserAddressServiceImpl implements UserAddressService {
             clearDefault(userId);
         }
         if (userAddressMapper.insert(address) < 1) {
-            throw new BusinessException("新增收货地址失败，数据库未写入数据");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -109,7 +110,7 @@ public class UserAddressServiceImpl implements UserAddressService {
             clearDefault(userId);
         }
         if (userAddressMapper.updateById(address) == 0) {
-            throw new BusinessException("修改收货地址失败，数据库未写入数据");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -122,7 +123,7 @@ public class UserAddressServiceImpl implements UserAddressService {
         boolean wasDefault = address.getIsDefault() != null && address.getIsDefault() == IS_DEFAULT_YES;
 
         if (userAddressMapper.deleteById(id) == 0) {
-            throw new BusinessException("删除收货地址失败，数据库未删除数据");
+            throw new BusinessException(ResultCode.DATA_DELETE_FAILED);
         }
         if (!wasDefault) {
             return;
@@ -145,11 +146,11 @@ public class UserAddressServiceImpl implements UserAddressService {
      */
     private UserAddress requireOwned(Long id, Long userId) {
         if (id == null || id <= 0) {
-            throw new BusinessException("收货地址ID不正确", 400);
+            throw new BusinessException(ResultCode.ID_INVALID);
         }
         UserAddress address = userAddressMapper.selectById(id);
         if (address == null || !Objects.equals(address.getUserId(), userId)) {
-            throw new BusinessException("收货地址不存在", 404);
+            throw new BusinessException(ResultCode.ADDRESS_NOT_FOUND);
         }
         return address;
     }

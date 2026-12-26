@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.product.promotion.service.impl;
 
+import org.example.bs_lingxin.common.enums.ResultCode;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -41,7 +42,7 @@ public class PromotionServiceImpl implements PromotionService {
         Page<Promotion> page = new Page<>(promotionPageQueryDTO.getCurrent(),promotionPageQueryDTO.getSize());
         Page page1 = promotionMapper.selectPage(page, wrapper);
         if (page1.getRecords() == null || page1.getRecords().isEmpty()){
-            throw new BusinessException("活动数据为空");
+            throw new BusinessException(ResultCode.DATA_EMPTY);
         }
         return page1.getRecords();
     }
@@ -53,7 +54,7 @@ public class PromotionServiceImpl implements PromotionService {
     public Promotion selectId(PromotionPageQueryDTO promotionPageQueryDTO) {
         Promotion promotion = promotionMapper.selectById(promotionPageQueryDTO.getId());
         if (promotion == null){
-            throw new BusinessException("活动数据为空");
+            throw new BusinessException(ResultCode.DATA_EMPTY);
         }
         return promotion;
     }
@@ -68,7 +69,7 @@ public class PromotionServiceImpl implements PromotionService {
                         .eq(promotionPageQueryDTO.getStatus() == 1,Promotion::getStatus,promotionPageQueryDTO.getStatus());
         List<Promotion> list = promotionMapper.selectList(wrapper);
         if (list ==null || list.isEmpty()){
-            throw new BusinessException("活动数据为空");
+            throw new BusinessException(ResultCode.DATA_EMPTY);
         }
         return list;
     }
@@ -82,7 +83,7 @@ public class PromotionServiceImpl implements PromotionService {
         BeanUtils.copyProperties(promotionSaveDTO,promotion);
         int insert = promotionMapper.insert(promotion);
         if (insert <= 0){
-            throw new BusinessException("新建失败");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -95,7 +96,7 @@ public class PromotionServiceImpl implements PromotionService {
         BeanUtils.copyProperties(promotionSaveDTO,promotion);
         int insert = promotionMapper.updateById(promotion);
         if (insert <= 0){
-            throw new BusinessException("修改失败");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -106,7 +107,7 @@ public class PromotionServiceImpl implements PromotionService {
     public void deletePromotion(Long id) {
         int insert = promotionMapper.deleteById(id);
         if (insert <= 0){
-            throw new BusinessException("删除失败");
+            throw new BusinessException(ResultCode.DATA_DELETE_FAILED);
         }
     }
 }

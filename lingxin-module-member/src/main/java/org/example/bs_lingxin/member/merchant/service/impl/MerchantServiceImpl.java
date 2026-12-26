@@ -2,6 +2,8 @@ package org.example.bs_lingxin.member.merchant.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import java.util.List;
+import org.example.bs_lingxin.common.enums.ResultCode;
 import org.example.bs_lingxin.common.exception.BusinessException;
 import org.example.bs_lingxin.member.merchant.dto.MerchantLoginDTO;
 import org.example.bs_lingxin.member.merchant.dto.MerchantPageQueryDTO;
@@ -14,8 +16,6 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
-
-import java.util.List;
 
 @Service
 public class MerchantServiceImpl implements MerchantService {
@@ -40,11 +40,11 @@ public class MerchantServiceImpl implements MerchantService {
         // @TableLogic 已标注 isDeleted，MP 会自动补 is_deleted = 0，无需手写
         Merchant merchant = merchantMapper.selectOne(wrapper);
         if (merchant == null) {
-            throw new BusinessException("账号不存在", 401);
+            throw new BusinessException(ResultCode.ACCOUNT_OR_PASSWORD_ERROR);
         }
         boolean ok = passwordEncoder.matches(merchantLoginDTO.getPassword(), merchant.getPassword());
         if (!ok) {
-            throw new BusinessException("密码不匹配", 400);
+            throw new BusinessException(ResultCode.ACCOUNT_OR_PASSWORD_ERROR);
         }
         return merchant;
     }
@@ -59,18 +59,18 @@ public class MerchantServiceImpl implements MerchantService {
         Long current = merchantPageQueryDTO.getCurrent();
         Long size = merchantPageQueryDTO.getSize();
         if (current == null || current < 1) {
-            throw new BusinessException("页码不能小于1");
+            throw new BusinessException(ResultCode.PAGE_INVALID);
         }
         if (size == null || size < 1) {
-            throw new BusinessException("每页条数不能小于1");
+            throw new BusinessException(ResultCode.PAGE_SIZE_INVALID);
         }
         if (current > MAX_ALLOW_PAGE) {
-            throw new BusinessException("查询页码不能超过" + MAX_ALLOW_PAGE + "页，请增加筛选条件缩小数据集");
+            throw new BusinessException(ResultCode.PAGE_TOO_LARGE);
         }
         Long offset = (current-1) * size;
         List<Merchant> merchants = merchantMapper.selectMerchantPageOffset(merchantPageQueryDTO,offset);
         if (merchants == null){
-            throw new BusinessException("商家数据为空");
+            throw new BusinessException(ResultCode.DATA_NOT_FOUND);
         }
         return merchants;
     }
@@ -84,7 +84,7 @@ public class MerchantServiceImpl implements MerchantService {
                 .eq(Merchant::getId,id);
         Merchant merchant = merchantMapper.selectOne(wrapper);
         if (merchant == null){
-            throw new BusinessException("账号不存在",401);
+            throw new BusinessException(ResultCode.DATA_NOT_FOUND);
         }
         return merchant;
     }
@@ -98,7 +98,7 @@ public class MerchantServiceImpl implements MerchantService {
                 .eq(Merchant::getMerchantName,merchantPageQueryDTO.getMerchantName());
         Merchant merchant = merchantMapper.selectOne(wrapper);
         if (merchant == null){
-            throw new BusinessException("账号不存在",401);
+            throw new BusinessException(ResultCode.DATA_NOT_FOUND);
         }
         return merchant;
     }
@@ -109,11 +109,11 @@ public class MerchantServiceImpl implements MerchantService {
     @Override
     public void add(MerchantSaveDTO merchantSaveDTO) {
         if (!StringUtils.hasText(merchantSaveDTO.getPassword())){
-            throw new BusinessException("密码不能为空", 400);
+            throw new BusinessException(ResultCode.PASSWORD_REQUIRED);
         }
         // username 是唯一索引，重名直接抛 DuplicateKeyException 会变成 500，先查一次
         if (merchantMapper.countUsernameExcludeId(merchantSaveDTO.getUsername(), -1L) > 0){
-            throw new BusinessException("登录账号已存在：" + merchantSaveDTO.getUsername(), 400);
+            throw new BusinessException(ResultCode.ACCOUNT_EXISTS);
         }
         Merchant merchant = new Merchant();
         BeanUtils.copyProperties(merchantSaveDTO,merchant);
@@ -121,7 +121,7 @@ public class MerchantServiceImpl implements MerchantService {
         merchant.setPassword(encodePwd);
         int insert = merchantMapper.insert(merchant);
         if (insert < 1){
-            throw new BusinessException("新增商家失败，数据库未写入数据");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -132,7 +132,7 @@ public class MerchantServiceImpl implements MerchantService {
     public void updateProfile(Long merchantId, MerchantProfileDTO merchantProfileDTO) {
         Merchant merchant = merchantMapper.selectById(merchantId);
         if (merchant == null){
-            throw new BusinessException("商家不存在", 404);
+            throw new BusinessException(ResultCode.DATA_NOT_FOUND);
         }
         // 直接把 DTO 覆盖到查出来的对象上，password 也会被一起覆盖（null 或空串）
         BeanUtils.copyProperties(merchantProfileDTO, merchant);
@@ -145,7 +145,7 @@ public class MerchantServiceImpl implements MerchantService {
             merchant.setPassword(null);
         }
         if (merchantMapper.updateById(merchant) == 0){
-            throw new BusinessException("修改商家资料失败，数据库未写入数据");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -156,13 +156,13 @@ public class MerchantServiceImpl implements MerchantService {
     public void updateAdmin(Long merchantId, MerchantSaveDTO merchantSaveDTO) {
         Merchant exist = merchantMapper.selectById(merchantId);
         if (exist == null){
-            throw new BusinessException("商家不存在", 404);
+            throw new BusinessException(ResultCode.DATA_NOT_FOUND);
         }
         String newUsername = merchantSaveDTO.getUsername();
         if (StringUtils.hasText(newUsername)
                 && !newUsername.equals(exist.getUsername())
                 && merchantMapper.countUsernameExcludeId(newUsername, merchantId) > 0){
-            throw new BusinessException("登录账号已被占用：" + newUsername, 400);
+            throw new BusinessException(ResultCode.ACCOUNT_EXISTS);
         }
         Merchant merchant = new Merchant();
         merchant.setId(merchantId);
@@ -181,7 +181,7 @@ public class MerchantServiceImpl implements MerchantService {
             merchant.setPassword(passwordEncoder.encode(merchantSaveDTO.getPassword()));
         }
         if (merchantMapper.updateById(merchant) == 0){
-            throw new BusinessException("修改商家失败，数据库未写入数据");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -192,10 +192,10 @@ public class MerchantServiceImpl implements MerchantService {
     public void delect(Long id) {
         Merchant merchant = merchantMapper.selectById(id);
         if (merchant == null){
-            throw new BusinessException("商家不存在", 400);
+            throw new BusinessException(ResultCode.DATA_NOT_FOUND);
         }
         if (merchantMapper.deleteById(id) == 0){
-            throw new BusinessException("商家删除失败");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 }

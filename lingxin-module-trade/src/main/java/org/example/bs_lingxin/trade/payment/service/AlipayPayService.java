@@ -25,7 +25,7 @@ public class AlipayPayService {
 
 
     /**
-     *
+     *  向支付宝发起支付请求
      * */
     public String bulidPagePayForm(String outTradeNo, String totalAmount, String subject){
         try {

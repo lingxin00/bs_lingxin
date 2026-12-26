@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.product.product.service.impl;
 
+import org.example.bs_lingxin.common.enums.ResultCode;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.example.bs_lingxin.common.exception.BusinessException;
 import org.example.bs_lingxin.product.product.dto.ProductImageSaveDTO;
@@ -30,7 +31,7 @@ public class ProductImageServiceImpl implements ProductImageService {
                 new LambdaQueryWrapper<ProductImage>()
                 .eq(ProductImage::getProductId, productId));
         if (productImages == null || productImages.isEmpty()){
-            throw new BusinessException("查询列表为空");
+            throw new BusinessException(ResultCode.DATA_EMPTY);
         }
         return productImages;
     }
@@ -42,7 +43,7 @@ public class ProductImageServiceImpl implements ProductImageService {
     public ProductImage selectId(Long id) {
         ProductImage productImage = productImageMapper.selectById(id);
         if (productImage == null){
-            throw new BusinessException("查询结果为空");
+            throw new BusinessException(ResultCode.DATA_EMPTY);
         }
         return productImage;
     }
@@ -55,7 +56,7 @@ public class ProductImageServiceImpl implements ProductImageService {
         ProductImage productImage = ProductImagecopy(productImageSaveDTO);
         int insert = productImageMapper.insert(productImage);
         if (insert <=0){
-            throw new BusinessException("添加失败");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -67,7 +68,7 @@ public class ProductImageServiceImpl implements ProductImageService {
         ProductImage productImage = ProductImagecopy(productImageSaveDTO);
         int i = productImageMapper.updateById(productImage);
         if (i <=0){
-            throw new BusinessException("修改失败");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -78,7 +79,7 @@ public class ProductImageServiceImpl implements ProductImageService {
     public void delectImage(Long id) {
         int i = productImageMapper.deleteById(id);
         if (i <= 0){
-            throw new BusinessException("删除失败");
+            throw new BusinessException(ResultCode.DATA_DELETE_FAILED);
         }
     }
 

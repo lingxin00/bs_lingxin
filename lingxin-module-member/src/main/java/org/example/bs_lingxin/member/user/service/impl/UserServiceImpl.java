@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.member.user.service.impl;
 
+import org.example.bs_lingxin.common.enums.ResultCode;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -51,14 +52,14 @@ public class UserServiceImpl implements UserService {
         User user = userMapper.selectOne(wrapper);
         // 账号不存在和密码错误返回同一句提示，避免被撞库探测出哪些手机号注册过
         if (user == null) {
-            throw new BusinessException("账号或密码错误", 401);
+            throw new BusinessException(ResultCode.ACCOUNT_OR_PASSWORD_ERROR);
         }
         if (user.getStatus() != null && user.getStatus() == STATUS_BANNED) {
-            throw new BusinessException("账号已被封禁", 403);
+            throw new BusinessException(ResultCode.ACCOUNT_DISABLED);
         }
         boolean ok = passwordEncoder.matches(dto.getPassword(), user.getPassword());
         if (!ok) {
-            throw new BusinessException("账号或密码错误", 400);
+            throw new BusinessException(ResultCode.ACCOUNT_OR_PASSWORD_ERROR);
         }
 
         // 只更新两个登录字段：updateById 只写非 null 列，不会覆盖其它字段
@@ -83,12 +84,12 @@ public class UserServiceImpl implements UserService {
         Long sameUsername = userMapper.selectCount(Wrappers.lambdaQuery(User.class)
                 .eq(User::getUsername, dto.getUsername()));
         if (sameUsername != null && sameUsername > 0) {
-            throw new BusinessException("用户名已存在", 400);
+            throw new BusinessException(ResultCode.USERNAME_EXISTS);
         }
         Long samePhone = userMapper.selectCount(Wrappers.lambdaQuery(User.class)
                 .eq(User::getPhone, dto.getPhone()));
         if (samePhone != null && samePhone > 0) {
-            throw new BusinessException("手机号已注册", 400);
+            throw new BusinessException(ResultCode.PHONE_EXISTS);
         }
 
         User user = new User();
@@ -102,7 +103,7 @@ public class UserServiceImpl implements UserService {
         // 显式给 0，不完全依赖数据库默认值；否则 is_deleted 为 NULL 时查询会漏掉这条
         user.setIsDeleted(0);
         if (userMapper.insert(user) < 1) {
-            throw new BusinessException("注册失败，数据库未写入数据");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -114,13 +115,13 @@ public class UserServiceImpl implements UserService {
         Long current = dto.getCurrent();
         Long size = dto.getSize();
         if (current == null || current < 1) {
-            throw new BusinessException("页码不能小于1", 400);
+            throw new BusinessException(ResultCode.PAGE_INVALID);
         }
         if (size == null || size < 1) {
-            throw new BusinessException("每页条数不能小于1", 400);
+            throw new BusinessException(ResultCode.PAGE_SIZE_INVALID);
         }
         if (current > MAX_ALLOW_PAGE) {
-            throw new BusinessException("查询页码不能超过" + MAX_ALLOW_PAGE + "页，请增加筛选条件缩小数据集", 400);
+            throw new BusinessException(ResultCode.PAGE_TOO_LARGE);
         }
         Long offset = (current - 1) * size;
         // XML 的公共列片段不含 password，所以查出来的实体 password 为 null
@@ -150,10 +151,10 @@ public class UserServiceImpl implements UserService {
     @Override
     public void updateStatus(Long id, UserStatusDTO dto) {
         if (dto.getStatus() == null) {
-            throw new BusinessException("状态不能为空", 400);
+            throw new BusinessException(ResultCode.PARAM_REQUIRED);
         }
         if (dto.getStatus() != STATUS_NORMAL && dto.getStatus() != STATUS_BANNED) {
-            throw new BusinessException("状态只能是 1（正常）或 0（封禁）", 400);
+            throw new BusinessException(ResultCode.STATUS_INVALID);
         }
         requireUser(id);
 
@@ -161,7 +162,7 @@ public class UserServiceImpl implements UserService {
         update.setId(id);
         update.setStatus(dto.getStatus());
         if (userMapper.updateById(update) == 0) {
-            throw new BusinessException("修改用户状态失败，数据库未写入数据");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -177,7 +178,7 @@ public class UserServiceImpl implements UserService {
                     .eq(User::getEmail, dto.getEmail())
                     .ne(User::getId, userId));
             if (sameEmail != null && sameEmail > 0) {
-                throw new BusinessException("邮箱已被占用", 400);
+                throw new BusinessException(ResultCode.EMAIL_EXISTS);
             }
         }
 
@@ -190,7 +191,7 @@ public class UserServiceImpl implements UserService {
                 // entity 为 null 时自动填充不生效，这里手动刷更新时间
                 .set(User::getUpdateTime, LocalDateTime.now());
         if (userMapper.update(null, wrapper) == 0) {
-            throw new BusinessException("修改个人资料失败，数据库未写入数据");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -209,15 +210,15 @@ public class UserServiceImpl implements UserService {
         // 提前查一次换成可读提示。条件直接用字符串拼的 SQL 查的是库里的真实全量数据
         if (StringUtils.hasText(dto.getUsername())
                 && userMapper.countUsernameExcludeId(dto.getUsername(), id) > 0) {
-            throw new BusinessException("用户名已被占用：" + dto.getUsername(), 400);
+            throw new BusinessException(ResultCode.USERNAME_EXISTS);
         }
         if (StringUtils.hasText(dto.getPhone())
                 && userMapper.countPhoneExcludeId(dto.getPhone(), id) > 0) {
-            throw new BusinessException("手机号已被注册：" + dto.getPhone(), 400);
+            throw new BusinessException(ResultCode.PHONE_EXISTS);
         }
         if (dto.getStatus() != null
                 && dto.getStatus() != STATUS_NORMAL && dto.getStatus() != STATUS_BANNED) {
-            throw new BusinessException("状态只能是 1（正常）或 0（封禁）", 400);
+            throw new BusinessException(ResultCode.STATUS_INVALID);
         }
 
         boolean hasPassword = StringUtils.hasText(dto.getPassword());
@@ -236,7 +237,7 @@ public class UserServiceImpl implements UserService {
                 // entity 传 null 时自动填充不生效，手动刷更新时间
                 .set(User::getUpdateTime, LocalDateTime.now());
         if (userMapper.update(null, wrapper) == 0) {
-            throw new BusinessException("修改用户失败，数据库未写入数据");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -247,7 +248,7 @@ public class UserServiceImpl implements UserService {
     public void delete(Long id) {
         requireUser(id);
         if (userMapper.deleteById(id) == 0) {
-            throw new BusinessException("删除用户失败，数据库未删除数据");
+            throw new BusinessException(ResultCode.DATA_DELETE_FAILED);
         }
     }
 
@@ -256,11 +257,11 @@ public class UserServiceImpl implements UserService {
      */
     private User requireUser(Long id) {
         if (id == null || id <= 0) {
-            throw new BusinessException("用户ID不正确", 400);
+            throw new BusinessException(ResultCode.ID_INVALID);
         }
         User user = userMapper.selectById(id);
         if (user == null) {
-            throw new BusinessException("用户不存在", 404);
+            throw new BusinessException(ResultCode.USER_NOT_FOUND);
         }
         return user;
     }

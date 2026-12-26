@@ -1,11 +1,10 @@
 package org.example.bs_lingxin.member.merchant.vo;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import lombok.Data;
-
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import lombok.Data;
 
 /**
  * 商家结算账户展示对象
@@ -21,9 +20,11 @@ public class SettlementAccountVO implements Serializable {
     private Long merchantId;
     //跨表字段：商家名称
     private String merchantName;
-
+    //开户人姓名
     private String accountName;
+    //收款账号
     private String accountNumber;
+    //开户行
     private String bankName;
     private Integer accountType; //1银行卡 2支付宝 3微信
     private Integer isDefault;   //1默认结算账户 0否

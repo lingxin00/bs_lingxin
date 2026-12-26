@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.trade.cart.service.impl;
 
+import org.example.bs_lingxin.common.enums.ResultCode;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -32,7 +33,7 @@ public class CartServiceImpl implements CartService {
                 .eq(Cart::getId,id);
         List<Cart> carts = cartMapper.selectList(wrapper);
         if (carts == null || carts.isEmpty()){
-            throw new BusinessException("购物车为空");
+            throw new BusinessException(ResultCode.CART_EMPTY);
         }
         return carts;
     }
@@ -46,7 +47,7 @@ public class CartServiceImpl implements CartService {
         BeanUtils.copyProperties(cartAddDTO,cart);
         int insert = cartMapper.insert(cart);
         if (insert <= 0){
-            throw new BusinessException("新增失败");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -61,7 +62,7 @@ public class CartServiceImpl implements CartService {
                 .eq(Cart::getUserId, id);
         int update = cartMapper.update(cart, updateWrapper);
         if (update <= 0){
-            throw new BusinessException("修改失败");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -76,7 +77,7 @@ public class CartServiceImpl implements CartService {
         cart.setSelected(cartUpdateDTO.getSelected());
         int rows = cartMapper.updateById(cart);
         if (rows <= 0) {
-            throw new BusinessException("修改失败");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -87,7 +88,7 @@ public class CartServiceImpl implements CartService {
     public void deleteCart(Long id) {
         int i = cartMapper.deleteById(id);
         if (i <= 0){
-            throw new BusinessException("删除失败");
+            throw new BusinessException(ResultCode.DATA_DELETE_FAILED);
         }
     }
 
@@ -101,7 +102,7 @@ public class CartServiceImpl implements CartService {
                 .eq(Cart::getSelected, 1);
         int deleted = cartMapper.delete(wrapper);
         if (deleted <= 0) {
-            throw new BusinessException("清空失败");
+            throw new BusinessException(ResultCode.DATA_DELETE_FAILED);
         }
     }
 }

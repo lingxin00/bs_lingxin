@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.trade.order.service.impl;
 
+import org.example.bs_lingxin.common.enums.ResultCode;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.example.bs_lingxin.common.exception.BusinessException;
@@ -29,7 +30,7 @@ public class SubOrderServiceImpl implements SubOrderService {
         subOrder.setLogisticsCompany(subOrderShipDTO.getLogisticsCompany());
         int insert = subOrderMapper.insert(subOrder);
         if (insert <= 0){
-            throw new BusinessException("新增失败");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -40,7 +41,7 @@ public class SubOrderServiceImpl implements SubOrderService {
     public void selectId(Long id) {
         SubOrder subOrder = subOrderMapper.selectById(id);
         if (subOrder == null){
-            throw new BusinessException("查询失败");
+            throw new BusinessException(ResultCode.DATA_QUERY_FAILED);
         }
     }
 
@@ -56,7 +57,7 @@ public class SubOrderServiceImpl implements SubOrderService {
                 .eq(SubOrder::getId,id);
         int update = subOrderMapper.update(subOrder, wrapper);
         if (update <= 0){
-            throw new BusinessException("收货失败");
+            throw new BusinessException(ResultCode.OPERATION_FAILED);
         }
     }
 }

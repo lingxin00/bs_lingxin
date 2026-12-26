@@ -18,6 +18,8 @@ target/
 *.iws
 *.iml
 *.ipr
+.openidea
+cpolar_amd64.msi
 
 ### NetBeans ###
 /nbproject/private/

@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.trade.aftersale.service.impl;
 
+import org.example.bs_lingxin.common.enums.ResultCode;
 import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -36,7 +37,7 @@ public class ReturnOrderServiceImpl implements ReturnOrderService {
         BeanUtils.copyProperties(returnOrderCreateDTO,returnOrder);
         int insert = returnOrderMapper.insert(returnOrder);
         if (insert <= 0 ){
-            throw new BusinessException("申请失败");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -51,7 +52,7 @@ public class ReturnOrderServiceImpl implements ReturnOrderService {
         Page<ReturnOrder> page = new Page<>(returnOrderPageQueryDTO.getCurrent(), returnOrderPageQueryDTO.getSize());
         List<ReturnOrder> records = returnOrderMapper.selectPage(page, wrapper).getRecords();
         if (records == null || records.isEmpty()){
-            throw new BusinessException("查询失败");
+            throw new BusinessException(ResultCode.DATA_QUERY_FAILED);
         }
         return records;
     }
@@ -63,7 +64,7 @@ public class ReturnOrderServiceImpl implements ReturnOrderService {
     public ReturnOrder selectId(Long id) {
         ReturnOrder returnOrder = returnOrderMapper.selectById(id);
         if (returnOrder == null){
-            throw new BusinessException("查询失败");
+            throw new BusinessException(ResultCode.DATA_QUERY_FAILED);
         }
         return returnOrder;
     }
@@ -78,7 +79,7 @@ public class ReturnOrderServiceImpl implements ReturnOrderService {
         returnOrder.setId(id);
         int i = returnOrderMapper.updateById(returnOrder);
         if (i <= 0){
-            throw new BusinessException("审核失败");
+            throw new BusinessException(ResultCode.OPERATION_FAILED);
         }
     }
 
@@ -91,7 +92,7 @@ public class ReturnOrderServiceImpl implements ReturnOrderService {
         Page<ReturnOrder> page = new Page<>(returnOrderPageQueryDTO.getCurrent(), returnOrderPageQueryDTO.getSize());
         List<ReturnOrder> records = returnOrderMapper.selectPage(page, wrapper).getRecords();
         if (records == null || records.isEmpty()){
-            throw new BusinessException("查询失败");
+            throw new BusinessException(ResultCode.DATA_QUERY_FAILED);
         }
         return records;
     }
@@ -119,20 +120,20 @@ public class ReturnOrderServiceImpl implements ReturnOrderService {
     @Override
     public void returnOrderMerchant(Long id) {
         if (id == null) {
-            throw new BusinessException("售后单ID不能为空");
+            throw new BusinessException(ResultCode.PARAM_REQUIRED);
         }
         ReturnOrder returnOrder = returnOrderMapper.selectById(id);
         if (returnOrder == null) {
-            throw new BusinessException("售后单不存在");
+            throw new BusinessException(ResultCode.AFTER_SALE_NOT_FOUND);
         }
         if (!Integer.valueOf(2).equals(returnOrder.getReturnType())) {
-            throw new BusinessException("仅退款售后单无需签收商品");
+            throw new BusinessException(ResultCode.AFTER_SALE_REFUND_ONLY);
         }
         if (!Integer.valueOf(1).equals(returnOrder.getStatus())) {
-            throw new BusinessException("售后单状态不允许签收");
+            throw new BusinessException(ResultCode.AFTER_SALE_STATE_INVALID);
         }
         if (returnOrder.getReceiveGoodsTime() != null) {
-            throw new BusinessException("该售后单已签收，请勿重复操作");
+            throw new BusinessException(ResultCode.AFTER_SALE_ALREADY_SIGNED);
         }
 
         LocalDateTime now = LocalDateTime.now();
@@ -143,7 +144,7 @@ public class ReturnOrderServiceImpl implements ReturnOrderService {
         update.setRefundTime(now);
         int rows = returnOrderMapper.updateById(update);
         if (rows <= 0) {
-            throw new BusinessException("签收失败");
+            throw new BusinessException(ResultCode.OPERATION_FAILED);
         }
     }
 }

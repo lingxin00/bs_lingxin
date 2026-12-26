@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.system.file.service.impl;
 
+import org.example.bs_lingxin.common.enums.ResultCode;
 import cn.dev33.satoken.stp.StpUtil;
 import jakarta.servlet.http.HttpServletResponse;
 import org.example.bs_lingxin.common.constant.LoginDevice;
@@ -43,14 +44,14 @@ public class FileServiceImpl implements FileService {
     @Override
     public FileVO uploadOne(MultipartFile file, String bizType, Long bizId) {
         if (file == null || file.isEmpty()){
-            throw new BusinessException("文件为空");
+            throw new BusinessException(ResultCode.FILE_EMPTY);
         }
         String ext = extension(file.getOriginalFilename());
         if (!Set.of("jpg", "jpeg", "png", "webp", "pdf").contains(ext)){
-            throw new BusinessException("不支持的文件格式");
+            throw new BusinessException(ResultCode.FILE_TYPE_UNSUPPORTED);
         }
         if (file.getSize() > 1024 * 1024 * 5L){
-            throw new BusinessException("文件超过 5MB");
+            throw new BusinessException(ResultCode.FILE_TOO_LARGE);
         }
         //根据时间和UUID设置为文件名称
         String key = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy/MM/dd")) //获取当前时间并格式化
@@ -76,7 +77,7 @@ public class FileServiceImpl implements FileService {
             try {
                 Files.deleteIfExists(p);
             } catch (IOException ignored) {}
-            throw new BusinessException("上传失败");
+            throw new BusinessException(ResultCode.FILE_UPLOAD_FAILED);
         }
     }
 
@@ -108,7 +109,7 @@ public class FileServiceImpl implements FileService {
     public void deleteOne(Long id) {
         SysFile file = mapper.selectById(id);
         if (file == null || file.getStatus() != 1 ){
-            throw new BusinessException("文件不存在");
+            throw new BusinessException(ResultCode.FILE_NOT_FOUND);
         }
         checkOwner(file);
         file.setStatus(0);
@@ -141,12 +142,12 @@ public class FileServiceImpl implements FileService {
     public void preview(Long id, HttpServletResponse response) {
         SysFile file = mapper.selectById(id);
         if (file == null || file.getStatus() == 1){
-            throw new BusinessException("文件不存在");
+            throw new BusinessException(ResultCode.FILE_NOT_FOUND);
         }
         checkOwner(file);
         Path p = safePath(file.getObjectKey());
         if (!Files.exists(p)){
-            throw new BusinessException("文件已丢失");
+            throw new BusinessException(ResultCode.FILE_LOST);
         }
         //设置响应头
         response.setContentType(file.getMime() == null ? "application/octet-stream" : file.getMime());
@@ -157,7 +158,7 @@ public class FileServiceImpl implements FileService {
             //以流式将文件写入响应输出流
             Files.copy(p,response.getOutputStream());
         } catch (IOException e) {
-            throw new BusinessException("预览失败");
+            throw new BusinessException(ResultCode.FILE_PREVIEW_FAILED);
         }
     }
 
@@ -170,7 +171,7 @@ public class FileServiceImpl implements FileService {
             return;
         }
         if (! d.equals(file.getOwnerType()) || StpUtil.getLoginIdAsLong() != file.getOwnerId()){
-            throw new BusinessException("无权访问该文件", 403);
+            throw new BusinessException(ResultCode.FILE_ACCESS_DENIED);
         }
     }
 
@@ -184,7 +185,7 @@ public class FileServiceImpl implements FileService {
         Path p = root.resolve(key).normalize();
         //p.startsWith(root) 是Path 段级比较，
         if (! p.startsWith(root)){
-            throw new BusinessException("非法文件路径", 403);
+            throw new BusinessException(ResultCode.FILE_PATH_INVALID);
         }
         return p;
     }

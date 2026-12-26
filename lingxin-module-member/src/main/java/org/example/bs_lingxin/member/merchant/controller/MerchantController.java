@@ -5,6 +5,9 @@ import cn.dev33.satoken.stp.SaTokenInfo;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.dev33.satoken.stp.parameter.SaLoginParameter;
 import jakarta.validation.Valid;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.example.bs_lingxin.common.Result;
 import org.example.bs_lingxin.common.constant.LoginDevice;
@@ -21,10 +24,6 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.bind.annotation.*;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.TimeUnit;
 
 
 @Slf4j
@@ -36,7 +35,10 @@ public class MerchantController {
     private final JsonMapper jsonMapper;
     private final MerchantMapper merchantMapper;
 
-    public MerchantController(MerchantService merchantService, StringRedisTemplate stringRedisTemplate, JsonMapper jsonMapper, MerchantMapper merchantMapper) {
+    public MerchantController(MerchantService merchantService,
+                              StringRedisTemplate stringRedisTemplate,
+                              JsonMapper jsonMapper,
+                              MerchantMapper merchantMapper) {
         this.merchantService = merchantService;
         this.stringRedisTemplate = stringRedisTemplate;
         this.jsonMapper = jsonMapper;
@@ -116,18 +118,7 @@ public class MerchantController {
     @GetMapping("/page")
     public Result<?> selectPage(@Valid @RequestParam MerchantPageQueryDTO merchantPageQueryDTO){
         List<Merchant> merchants = merchantService.selectpage(merchantPageQueryDTO);
-        Long total = merchantMapper.selectMerchantCount(merchantPageQueryDTO);
-        long pages = 0L;
-        if(total != null && total != 0){
-            pages = total % merchantPageQueryDTO.getSize() == 0 ? total / merchantPageQueryDTO.getSize() : total / merchantPageQueryDTO.getSize() + 1;
-        }
-        Map<String,Object> map = new HashMap<>();
-        map.put("records", merchants);
-        map.put("total", total == null ? 0L : total);
-        map.put("pages", pages);
-        map.put("current", merchantPageQueryDTO.getCurrent());
-        map.put("size", merchantPageQueryDTO.getSize());
-        return Result.success(map);
+        return Result.success(merchants.stream().map(MerchantVO::new).collect(Collectors.toList()));
     }
 
     /**

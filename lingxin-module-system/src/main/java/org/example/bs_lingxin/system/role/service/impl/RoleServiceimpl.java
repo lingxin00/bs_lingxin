@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.system.role.service.impl;
 
+import org.example.bs_lingxin.common.enums.ResultCode;
 import org.example.bs_lingxin.system.role.dto.RolePageQueryDTO;
 import org.example.bs_lingxin.system.role.dto.RoleSaveDTO;
 import org.example.bs_lingxin.system.role.entity.Role;
@@ -29,18 +30,18 @@ public class RoleServiceimpl implements RoleService {
         Long current = rolePageQueryDTO.getCurrent();
         Long size = rolePageQueryDTO.getSize();
         if (current == null || current < 1){
-            throw new BusinessException("页码不能小于1");
+            throw new BusinessException(ResultCode.PAGE_INVALID);
         }
         if (size == null || size < 1){
-            throw new BusinessException("每页条数不能小于1");
+            throw new BusinessException(ResultCode.PAGE_SIZE_INVALID);
         }
         if (current > MAX_ALLOW_PAGE){
-            throw new BusinessException("查询页码不能超过" + MAX_ALLOW_PAGE + "页，请增加筛选条件缩小数据集");
+            throw new BusinessException(ResultCode.PAGE_TOO_LARGE);
         }
         Long offset = (current-1) * size;
         List<Role> roles = roleMapper.selectRolePageOffset(rolePageQueryDTO, offset);
         if (roles == null){
-            throw new BusinessException("角色数据为空");
+            throw new BusinessException(ResultCode.DATA_EMPTY);
         }
         return roles;
     }
@@ -52,7 +53,7 @@ public class RoleServiceimpl implements RoleService {
     public Role selectId(Long id) {
         Role role = roleMapper.selectId(id);
         if (role == null){
-            throw new BusinessException("账号不存在",401);
+            throw new BusinessException(ResultCode.ROLE_NOT_FOUND);
         }
         return role;
     }
@@ -64,7 +65,7 @@ public class RoleServiceimpl implements RoleService {
     public Role selectOne(RolePageQueryDTO rolePageQueryDTO) {
         Role role = roleMapper.selectRoleOneByDto(rolePageQueryDTO);
         if (role == null){
-            throw new BusinessException("角色数据为空");
+            throw new BusinessException(ResultCode.DATA_EMPTY);
         }
         return role;
     }
@@ -76,7 +77,7 @@ public class RoleServiceimpl implements RoleService {
     public void addRole(RoleSaveDTO roleSaveDTO) {
         int i = roleMapper.insertRole(roleSaveDTO);
         if (i<1){
-            throw new BusinessException("新增角色失败，数据库未写入数据");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -87,11 +88,11 @@ public class RoleServiceimpl implements RoleService {
     public void updateRole(Role role1) {
         Role role = roleMapper.selectId(role1.getId());
         if (role == null){
-            throw new BusinessException("当前角色不存在");
+            throw new BusinessException(ResultCode.ROLE_NOT_FOUND);
         }
         int i = roleMapper.updateRole(role1);
         if (i ==0){
-            throw new BusinessException("修改角色失败，数据库未写入数据");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -102,7 +103,7 @@ public class RoleServiceimpl implements RoleService {
     public void removeRole(Long id) {
         Role role = roleMapper.selectId(id);
         if (role == null){
-            throw new BusinessException("当前角色不存在");
+            throw new BusinessException(ResultCode.ROLE_NOT_FOUND);
         }
         int i = roleMapper.logicDeleteRole(id);
         if (i == 0){

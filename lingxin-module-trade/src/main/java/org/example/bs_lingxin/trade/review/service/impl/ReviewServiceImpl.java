@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.trade.review.service.impl;
 
+import org.example.bs_lingxin.common.enums.ResultCode;
 import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -45,7 +46,7 @@ public class ReviewServiceImpl implements ReviewService {
         Long userId = StpUtil.getLoginIdAsLong();
         OrderItem orderItem = orderItemMapper.selectById(reviewCreateDTO.getOrderItemId());
         if (orderItem == null) {
-            throw new BusinessException("订单项不存在");
+            throw new BusinessException(ResultCode.ORDER_ITEM_NOT_FOUND);
         }
         Review review = reviewCreateDTO.toEntity();
         review.setUserId(userId);
@@ -56,7 +57,7 @@ public class ReviewServiceImpl implements ReviewService {
         review.setIsAnonymous(review.getIsAnonymous() == null ? 0 : review.getIsAnonymous());
         int rows = reviewMapper.insert(review);
         if (rows <= 0) {
-            throw new BusinessException("提交失败");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -69,7 +70,7 @@ public class ReviewServiceImpl implements ReviewService {
         Long userId = StpUtil.getLoginIdAsLong();
         Review parent = reviewMapper.selectById(reviewAddReplyDTO.getParentReviewId());
         if (parent == null || !Integer.valueOf(1).equals(parent.getReviewType())) {
-            throw new BusinessException("追评的父评价不存在");
+            throw new BusinessException(ResultCode.PARENT_REVIEW_NOT_FOUND);
         }
         Review reply = new Review();
         reply.setParentReviewId(parent.getId());
@@ -83,7 +84,7 @@ public class ReviewServiceImpl implements ReviewService {
         reply.setIsAnonymous(0);
         int rows = reviewMapper.insert(reply);
         if (rows <= 0) {
-            throw new BusinessException("追评失败");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -110,7 +111,7 @@ public class ReviewServiceImpl implements ReviewService {
         Page<Review> page = new Page<>(reviewPageQueryDTO.getCurrent(), reviewPageQueryDTO.getSize());
         IPage<Review> pageResult = reviewMapper.selectPage(page, wrapper);
         if (pageResult.getRecords() == null || pageResult.getRecords().isEmpty()){
-            throw new BusinessException("查询失败");
+            throw new BusinessException(ResultCode.DATA_QUERY_FAILED);
         }
         return pageResult.getRecords();
     }
@@ -122,7 +123,7 @@ public class ReviewServiceImpl implements ReviewService {
     public Review selectId(Long id) {
         Review review = reviewMapper.selectById(id);
         if (review == null){
-            throw new BusinessException("查询失败");
+            throw new BusinessException(ResultCode.DATA_QUERY_FAILED);
         }
         return review;
     }
@@ -137,7 +138,7 @@ public class ReviewServiceImpl implements ReviewService {
         review.setStatus(reviewStatusDTO.getStatus());
         int i = reviewMapper.updateById(review);
         if (i <= 0){
-            throw new BusinessException("隐藏失败");
+            throw new BusinessException(ResultCode.OPERATION_FAILED);
         }
     }
 
@@ -148,7 +149,7 @@ public class ReviewServiceImpl implements ReviewService {
     public void deleteId(Long id) {
         int i = reviewMapper.deleteById(id);
         if (i <= 0){
-            throw new BusinessException("删除失败");
+            throw new BusinessException(ResultCode.DATA_DELETE_FAILED);
         }
     }
 }

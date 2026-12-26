@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.product.product.service.impl;
 
+import org.example.bs_lingxin.common.enums.ResultCode;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -51,7 +52,7 @@ public class ProductSkuServiceImpl implements ProductSkuService {
         Page<ProductSku> page = new Page<>(productSkuPageQueryDTO.getCurrent(),productSkuPageQueryDTO.getSize());
         Page<ProductSku> productSkuPage = productSkuMapper.selectPage(page, ProductSkuPage(productSkuPageQueryDTO));
         if (productSkuPage.getRecords() == null || productSkuPage.getRecords().isEmpty()){
-            throw new BusinessException("商品数据为空");
+            throw new BusinessException(ResultCode.PRODUCT_NOT_FOUND);
         }
         return productSkuPage.getRecords();
     }
@@ -63,7 +64,7 @@ public class ProductSkuServiceImpl implements ProductSkuService {
     public ProductSku selectId(Long id) {
         ProductSku productSku = productSkuMapper.selectById(id);
         if (productSku == null){
-            throw new BusinessException("商品数据为空");
+            throw new BusinessException(ResultCode.PRODUCT_NOT_FOUND);
         }
         return productSku;
     }
@@ -75,7 +76,7 @@ public class ProductSkuServiceImpl implements ProductSkuService {
     public List<ProductSku> selectProductId(ProductSkuPageQueryDTO productSkuPageQueryDTO) {
         List<ProductSku> productSkus = productSkuMapper.selectList(ProductSkuPage(productSkuPageQueryDTO));
         if (productSkus == null || productSkus.isEmpty()){
-            throw new BusinessException("商品数据为空");
+            throw new BusinessException(ResultCode.PRODUCT_NOT_FOUND);
         }
         return productSkus;
     }
@@ -89,7 +90,7 @@ public class ProductSkuServiceImpl implements ProductSkuService {
         BeanUtils.copyProperties(productSkuSaveDTO,productSku);
         int insert = productSkuMapper.insert(productSku);
         if (insert <=0){
-            throw new BusinessException("新增失败");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -102,7 +103,7 @@ public class ProductSkuServiceImpl implements ProductSkuService {
         BeanUtils.copyProperties(productSkuSaveDTO,productSku);
         int insert = productSkuMapper.updateById(productSku);
         if (insert <=0){
-            throw new BusinessException("修改失败");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -115,7 +116,7 @@ public class ProductSkuServiceImpl implements ProductSkuService {
         BeanUtils.copyProperties(productSkuSaveDTO,productSku);
         int insert = productSkuMapper.deleteById(productSku);
         if (insert <=0){
-            throw new BusinessException("删除失败");
+            throw new BusinessException(ResultCode.DATA_DELETE_FAILED);
         }
     }
 }

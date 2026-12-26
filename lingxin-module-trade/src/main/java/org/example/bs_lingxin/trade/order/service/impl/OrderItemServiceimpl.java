@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.trade.order.service.impl;
 
+import org.example.bs_lingxin.common.enums.ResultCode;
 import org.example.bs_lingxin.common.exception.BusinessException;
 import org.example.bs_lingxin.trade.order.entity.OrderItem;
 import org.example.bs_lingxin.trade.order.mapper.OrderItemMapper;
@@ -22,7 +23,7 @@ public class OrderItemServiceimpl implements OrderItemService {
     public OrderItem selectId(Long id) {
         OrderItem orderItem = orderItemMapper.selectById(id);
         if (orderItem == null){
-            throw new BusinessException("查询失败");
+            throw new BusinessException(ResultCode.DATA_QUERY_FAILED);
         }
         return null;
     }

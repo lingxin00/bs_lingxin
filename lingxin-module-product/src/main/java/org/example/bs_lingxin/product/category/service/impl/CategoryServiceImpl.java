@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.product.category.service.impl;
 
+import org.example.bs_lingxin.common.enums.ResultCode;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -39,7 +40,7 @@ public class CategoryServiceImpl implements CategoryService {
                 .eq(categoryPageQueryDTO.getParentId() != null,Category::getParentId,categoryPageQueryDTO.getParentId());
         List<Category> categories = categoryMapper.selectList(wrapper);
         if (categories.isEmpty()){
-            throw new BusinessException("父类分类下无分类数据");
+            throw new BusinessException(ResultCode.CATEGORY_EMPTY);
         }
         return categories;
     }
@@ -53,7 +54,7 @@ public class CategoryServiceImpl implements CategoryService {
         final long MAX_ALLOW_PAGE = 50;
         long current = categoryPageQueryDTO.getCurrent() == null ? 1L : categoryPageQueryDTO.getCurrent();
         if (current > MAX_ALLOW_PAGE) {
-            throw new BusinessException("查询页码不能超过" + MAX_ALLOW_PAGE + "页，请增加筛选条件缩小数据集");
+            throw new BusinessException(ResultCode.PAGE_TOO_LARGE);
         }
         Category category = new Category();
         BeanUtils.copyProperties(categoryPageQueryDTO,category);
@@ -75,7 +76,7 @@ public class CategoryServiceImpl implements CategoryService {
     public Category selectId(Long id) {
         Category categoryId = categoryMapper.selectById(id);
         if (categoryId == null){
-            throw new BusinessException("该分类不存在");
+            throw new BusinessException(ResultCode.CATEGORY_NOT_FOUND);
         }
         return categoryId;
     }
@@ -89,7 +90,7 @@ public class CategoryServiceImpl implements CategoryService {
         Category category = new Category();
         BeanUtils.copyProperties(categorySaveDTO,category);
         if (categoryMapper.insert(category) < 1){
-            throw new BusinessException("新增商品分类失败");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -102,7 +103,7 @@ public class CategoryServiceImpl implements CategoryService {
         Category category = new Category();
         BeanUtils.copyProperties(categorySaveDTO,category);
         if (categoryMapper.updateById(category) == 0){
-            throw new BusinessException("修改商品分类失败");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -113,7 +114,7 @@ public class CategoryServiceImpl implements CategoryService {
     public void categorydelect(Long id) {
         selectcategory(id);
         if (categoryMapper.deleteById(id) == 0){
-            throw new BusinessException("商品分类删除失败");
+            throw new BusinessException(ResultCode.DATA_DELETE_FAILED);
         }
     }
 
@@ -123,7 +124,7 @@ public class CategoryServiceImpl implements CategoryService {
     public void selectcategory(Long id){
         Category categoryId = categoryMapper.selectById(id);
         if (categoryId == null) {
-            throw new BusinessException("该分类已经存在");
+            throw new BusinessException(ResultCode.CATEGORY_EXISTS);
         }
     }
 }

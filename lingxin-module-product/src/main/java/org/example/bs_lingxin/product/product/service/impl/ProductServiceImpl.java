@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.product.product.service.impl;
 
+import org.example.bs_lingxin.common.enums.ResultCode;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -31,7 +32,7 @@ public class ProductServiceImpl implements ProductService {
         final long MAX_ALLOW_PAGE = 50;
         long current = productPageQueryDTO.getCurrent() == null ? 1L : productPageQueryDTO.getCurrent();
         if (current > MAX_ALLOW_PAGE){
-            throw new BusinessException("查询页码不能超过" + MAX_ALLOW_PAGE + "页，请增加筛选条件缩小数据集");
+            throw new BusinessException(ResultCode.PAGE_TOO_LARGE);
         }
         Product product = new Product();
         BeanUtils.copyProperties(productPageQueryDTO,product);
@@ -47,7 +48,7 @@ public class ProductServiceImpl implements ProductService {
         Page<Product> page = new Page<>(current,productPageQueryDTO.getSize());
         Page<Product> result = productMapper.selectPage(page, wrapper);
         if (result.getRecords().isEmpty()){
-            throw new BusinessException("暂无数据");
+            throw new BusinessException(ResultCode.DATA_EMPTY);
         }
         return result;
     }
@@ -56,7 +57,7 @@ public class ProductServiceImpl implements ProductService {
     public Product selecrId(Long id) {
         Product product = productMapper.selectById(id);
         if (product == null){
-            throw new BusinessException("该商品不存在");
+            throw new BusinessException(ResultCode.PRODUCT_NOT_FOUND);
         }
         return product;
     }
@@ -67,7 +68,7 @@ public class ProductServiceImpl implements ProductService {
         BeanUtils.copyProperties(productSaveDTO,product);
         int insert = productMapper.insert(product);
         if (insert < 1){
-            throw new BusinessException("新增商品失败");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -78,7 +79,7 @@ public class ProductServiceImpl implements ProductService {
         BeanUtils.copyProperties(productSaveDTO,product);
         int i = productMapper.updateById(product);
         if (i == 0){
-            throw new BusinessException("修改商品失败");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -87,7 +88,7 @@ public class ProductServiceImpl implements ProductService {
         selecrId(id);
         int i = productMapper.deleteById(id);
         if (i == 0){
-            throw new BusinessException("商品删除失败");
+            throw new BusinessException(ResultCode.DATA_DELETE_FAILED);
         }
     }
 }

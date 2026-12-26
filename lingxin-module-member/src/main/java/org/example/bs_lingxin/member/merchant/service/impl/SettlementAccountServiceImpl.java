@@ -2,6 +2,8 @@ package org.example.bs_lingxin.member.merchant.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import java.util.List;
+import org.example.bs_lingxin.common.enums.ResultCode;
 import org.example.bs_lingxin.common.exception.BusinessException;
 import org.example.bs_lingxin.member.merchant.dto.SettlementAccountPageQueryDTO;
 import org.example.bs_lingxin.member.merchant.dto.SettlementAccountSaveDTO;
@@ -14,8 +16,6 @@ import org.example.bs_lingxin.member.merchant.vo.SettlementAccountVO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
-
-import java.util.List;
 
 @Service
 public class SettlementAccountServiceImpl implements SettlementAccountService {
@@ -44,13 +44,13 @@ public class SettlementAccountServiceImpl implements SettlementAccountService {
         Long current = dto.getCurrent();
         Long size = dto.getSize();
         if (current == null || current < 1) {
-            throw new BusinessException("页码不能小于1", 400);
+            throw new BusinessException(ResultCode.PAGE_INVALID);
         }
         if (size == null || size < 1) {
-            throw new BusinessException("每页条数不能小于1", 400);
+            throw new BusinessException(ResultCode.PAGE_SIZE_INVALID);
         }
         if (current > MAX_ALLOW_PAGE) {
-            throw new BusinessException("查询页码不能超过" + MAX_ALLOW_PAGE + "页，请增加筛选条件缩小数据集", 400);
+            throw new BusinessException(ResultCode.PAGE_TOO_LARGE);
         }
         Long offset = (current - 1) * size;
         return settlementAccountMapper.selectSettlementAccountPageOffset(dto, offset);
@@ -62,7 +62,7 @@ public class SettlementAccountServiceImpl implements SettlementAccountService {
     @Override
     public List<SettlementAccountVO> selectByMerchantId(Long merchantId) {
         if (merchantId == null || merchantId <= 0) {
-            throw new BusinessException("商家ID不正确", 400);
+            throw new BusinessException(ResultCode.DATA_NOT_FOUND);
         }
         return settlementAccountMapper.selectByMerchantId(merchantId);
     }
@@ -74,7 +74,7 @@ public class SettlementAccountServiceImpl implements SettlementAccountService {
     public SettlementAccountVO selectId(Long id) {
         SettlementAccountVO vo = settlementAccountMapper.selectSettlementAccountById(id);
         if (vo == null) {
-            throw new BusinessException("结算账户不存在", 404);
+            throw new BusinessException(ResultCode.DATA_NOT_FOUND);
         }
         return vo;
     }
@@ -102,7 +102,7 @@ public class SettlementAccountServiceImpl implements SettlementAccountService {
             clearDefault(account.getMerchantId());
         }
         if (settlementAccountMapper.insert(account) < 1) {
-            throw new BusinessException("新增结算账户失败，数据库未写入数据");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -113,7 +113,7 @@ public class SettlementAccountServiceImpl implements SettlementAccountService {
     public void update(Long id, SettlementAccountSaveDTO dto) {
         SettlementAccount account = settlementAccountMapper.selectById(id);
         if (account == null) {
-            throw new BusinessException("结算账户不存在", 404);
+            throw new BusinessException(ResultCode.DATA_NOT_FOUND);
         }
         checkMerchantExists(dto.getMerchantId());
         checkBankName(dto);
@@ -131,7 +131,7 @@ public class SettlementAccountServiceImpl implements SettlementAccountService {
             clearDefault(account.getMerchantId());
         }
         if (settlementAccountMapper.updateById(account) == 0) {
-            throw new BusinessException("修改结算账户失败，数据库未写入数据");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -142,10 +142,10 @@ public class SettlementAccountServiceImpl implements SettlementAccountService {
     public void delete(Long id) {
         SettlementAccount account = settlementAccountMapper.selectById(id);
         if (account == null) {
-            throw new BusinessException("结算账户不存在", 404);
+            throw new BusinessException(ResultCode.DATA_NOT_FOUND);
         }
         if (settlementAccountMapper.deleteById(id) == 0) {
-            throw new BusinessException("删除结算账户失败，数据库未删除数据");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -154,11 +154,11 @@ public class SettlementAccountServiceImpl implements SettlementAccountService {
      */
     private void checkMerchantExists(Long merchantId) {
         if (merchantId == null || merchantId <= 0) {
-            throw new BusinessException("所属商家ID不正确", 400);
+            throw new BusinessException(ResultCode.ID_INVALID);
         }
         Merchant merchant = merchantMapper.selectById(merchantId);
         if (merchant == null) {
-            throw new BusinessException("商家不存在", 400);
+            throw new BusinessException(ResultCode.MERCHANT_NOT_FOUND);
         }
     }
 
@@ -169,7 +169,7 @@ public class SettlementAccountServiceImpl implements SettlementAccountService {
         if (dto.getAccountType() != null
                 && dto.getAccountType() == ACCOUNT_TYPE_BANK_CARD
                 && !StringUtils.hasText(dto.getBankName())) {
-            throw new BusinessException("银行卡账户必须填写开户行", 400);
+            throw new BusinessException(ResultCode.BANK_BRANCH_REQUIRED);
         }
     }
 

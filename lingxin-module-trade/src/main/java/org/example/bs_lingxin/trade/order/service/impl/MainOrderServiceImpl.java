@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.trade.order.service.impl;
 
+import org.example.bs_lingxin.common.enums.ResultCode;
 import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -70,7 +71,7 @@ public class MainOrderServiceImpl implements MainOrderService {
     public void deleteOrder(Long id) {
         int i = mainOrderMapper.deleteById(id);
         if (i <= 0){
-            throw new BusinessException("取消失败");
+            throw new BusinessException(ResultCode.OPERATION_FAILED);
         }
     }
 
@@ -81,7 +82,7 @@ public class MainOrderServiceImpl implements MainOrderService {
     public MainOrder selectId(Long id) {
         MainOrder mainOrder = mainOrderMapper.selectById(id);
         if (mainOrder == null){
-            throw new BusinessException("查询失败");
+            throw new BusinessException(ResultCode.DATA_QUERY_FAILED);
         }
         return mainOrder;
     }
@@ -105,7 +106,7 @@ public class MainOrderServiceImpl implements MainOrderService {
         Page<MainOrder> page = new Page<>(orderPageQueryDTO.getCurrent(), orderPageQueryDTO.getSize());
         IPage<MainOrder> pageResult = mainOrderMapper.selectPage(page, wrapper);
         if (pageResult.getRecords() == null || pageResult.getRecords().isEmpty()){
-            throw new BusinessException("查询失败");
+            throw new BusinessException(ResultCode.DATA_QUERY_FAILED);
         }
         return pageResult.getRecords();
     }
@@ -122,7 +123,7 @@ public class MainOrderServiceImpl implements MainOrderService {
         BeanUtils.copyProperties(orderCreateDTO,mainOrder);
         int insert = mainOrderMapper.insert(mainOrder);
         if (insert <= 0){
-            throw new BusinessException("新增失败");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -143,7 +144,7 @@ public class MainOrderServiceImpl implements MainOrderService {
                 .orderByDesc(MainOrder::getCreateTime);
         int update = mainOrderMapper.update(wrapper);
         if (update <= 0){
-            throw new BusinessException("修改失败");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 }

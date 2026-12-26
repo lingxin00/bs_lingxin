@@ -1,6 +1,7 @@
 package org.example.bs_lingxin.member.merchant.controller;
 
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.example.bs_lingxin.common.Result;
 import org.example.bs_lingxin.member.merchant.dto.SettlementAccountPageQueryDTO;
@@ -13,14 +14,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 /**
  * 商家结算账户接口
@@ -45,8 +41,7 @@ public class SettlementAccountController {
     @GetMapping("/list")
     public Result<?> list(@Valid @RequestParam SettlementAccountPageQueryDTO dto) {
         List<SettlementAccountVO> records = settlementAccountService.selectPage(dto);
-        Long total = settlementAccountMapper.selectSettlementAccountCount(dto);
-        return Result.success(buildPage(records, total, dto.getCurrent(), dto.getSize()));
+        return Result.success(records);
     }
 
     /**
@@ -54,7 +49,8 @@ public class SettlementAccountController {
      */
     @GetMapping("/getByMerchantId")
     public Result<?> getByMerchantId(@RequestParam Long merchantId) {
-        return Result.success(settlementAccountService.selectByMerchantId(merchantId));
+        List<SettlementAccountVO> byMerchantId = settlementAccountService.selectByMerchantId(merchantId);
+        return Result.success(byMerchantId);
     }
 
     /**
@@ -62,7 +58,8 @@ public class SettlementAccountController {
      */
     @GetMapping("/{id}")
     public Result<?> detail(@PathVariable Long id) {
-        return Result.success(settlementAccountService.selectId(id));
+        SettlementAccountVO value = settlementAccountService.selectId(id);
+        return Result.success(value);
     }
 
     /**
@@ -93,23 +90,5 @@ public class SettlementAccountController {
         settlementAccountService.delete(id);
         log.info("删除结算账户成功，id={}", id);
         return Result.success();
-    }
-
-    /**
-     * 拼装分页返回结构，与 MerchantController.selectPage 保持一致
-     */
-    private Map<String, Object> buildPage(List<?> records, Long total, Long current, Long size) {
-        long pages = 0L;
-        if (total != null && total > 0) {
-            pages = total % size == 0 ? total / size : total / size + 1;
-        }
-        Map<String, Object> map = new HashMap<>();
-        map.put("records", records);
-        // 空结果也是正常业务，返回空列表 + total=0，不当作错误
-        map.put("total", total == null ? 0L : total);
-        map.put("pages", pages);
-        map.put("current", current);
-        map.put("size", size);
-        return map;
     }
 }

@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.system.admin.service.impl;
 
+import org.example.bs_lingxin.common.enums.ResultCode;
 import org.example.bs_lingxin.system.admin.dto.AdminLoginDTO;
 import org.example.bs_lingxin.system.admin.dto.AdminPageQueryDTO;
 import org.example.bs_lingxin.system.admin.dto.AdminProfileDTO;
@@ -40,13 +41,13 @@ public class AdminServiceImpl implements AdminService {
         String password = adminLoginDTO.getPassword();
         Admin admin = adminMapper.selectByUsername(username);
         if (admin == null){
-            throw new BusinessException("账号不存在",401);
+            throw new BusinessException(ResultCode.ACCOUNT_OR_PASSWORD_ERROR);
         }
         boolean ok=passwordEncoder.matches(password,admin.getPassword());   //解密 matches(前端明文,数据库密文)
         if (ok){
             return adminMapper.selectByUsername(username);
         }
-        throw new BusinessException("密码不匹配",400);
+        throw new BusinessException(ResultCode.ACCOUNT_OR_PASSWORD_ERROR);
     }
 
     /**
@@ -59,18 +60,18 @@ public class AdminServiceImpl implements AdminService {
         Long current = adminPageQueryDTO.getCurrent();
         Long size = adminPageQueryDTO.getSize();
         if (current == null || current < 1) {
-            throw new BusinessException("页码不能小于1");
+            throw new BusinessException(ResultCode.PAGE_INVALID);
         }
         if (size == null || size < 1) {
-            throw new BusinessException("每页条数不能小于1");
+            throw new BusinessException(ResultCode.PAGE_SIZE_INVALID);
         }
         if (current > MAX_ALLOW_PAGE) {
-            throw new BusinessException("查询页码不能超过" + MAX_ALLOW_PAGE + "页，请增加筛选条件缩小数据集");
+            throw new BusinessException(ResultCode.PAGE_TOO_LARGE);
         }
         Long offset = (current-1) * size;
         List<Admin> admins= adminMapper.selectAdminPageOffset(adminPageQueryDTO,offset);
         if (admins == null){
-            throw new BusinessException("管理员数据为空");
+            throw new BusinessException(ResultCode.DATA_EMPTY);
         }
         return admins;
     }
@@ -82,7 +83,7 @@ public class AdminServiceImpl implements AdminService {
     public Admin selectId(Long id) {
         Admin admin = adminMapper.selectId(id);
         if (admin == null){
-            throw new BusinessException("账号不存在",401);
+            throw new BusinessException(ResultCode.ADMIN_NOT_FOUND);
         }
         return admin;
     }
@@ -94,7 +95,7 @@ public class AdminServiceImpl implements AdminService {
     public Admin selectOne(AdminQueryDTO adminQueryDTO) {
         Admin admin = adminMapper.selectAdminOneByDto(adminQueryDTO);
         if (admin == null){
-            throw new BusinessException("管理员数据为空");
+            throw new BusinessException(ResultCode.DATA_EMPTY);
         }
         return admin;
     }
@@ -110,7 +111,7 @@ public class AdminServiceImpl implements AdminService {
         admin.setPassword(encodePwd);
         int i = adminMapper.insertAdmin(admin);
         if (i < 1){
-            throw new BusinessException("新增管理员失败，数据库未写入数据");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -125,7 +126,7 @@ public class AdminServiceImpl implements AdminService {
     public void updateProfile(Long adminId, AdminProfileDTO adminProfileDTO) {
         Admin admin1 = adminMapper.selectId(adminId);
         if (admin1 == null){
-            throw new BusinessException("管理员不存在", 404);
+            throw new BusinessException(ResultCode.ADMIN_NOT_FOUND);
         }
         Admin admin = new Admin();
         admin.setId(adminId);
@@ -140,7 +141,7 @@ public class AdminServiceImpl implements AdminService {
         // xml updateAdmin 里用 <if test="xxx != null"> 判断，null 字段不会被拼进 SET
         int i = adminMapper.updateAdmin(admin);
         if (i ==0){
-            throw new BusinessException("修改个人资料失败，数据库未写入数据");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -154,14 +155,14 @@ public class AdminServiceImpl implements AdminService {
     public void updateAdmin(Long adminId, AdminSaveDTO adminSaveDTO) {
         Admin exist = adminMapper.selectId(adminId);
         if (exist == null) {
-            throw new BusinessException("管理员不存在", 404);
+            throw new BusinessException(ResultCode.ADMIN_NOT_FOUND);
         }
         // username 是唯一索引，改成别人正占用的值会抛 DuplicateKeyException 变成 500，先查一次给可读提示
         String newUsername = adminSaveDTO.getUsername();
         if (StringUtils.hasText(newUsername)
                 && !newUsername.equals(exist.getUsername())
                 && adminMapper.countUsernameExcludeId(newUsername, adminId) > 0) {
-            throw new BusinessException("账号已被占用：" + newUsername, 400);
+            throw new BusinessException(ResultCode.ACCOUNT_EXISTS);
         }
         Admin admin = new Admin();
         admin.setId(adminId);
@@ -177,7 +178,7 @@ public class AdminServiceImpl implements AdminService {
             admin.setPassword(passwordEncoder.encode(adminSaveDTO.getPassword()));
         }
         if (adminMapper.updateAdmin(admin) == 0) {
-            throw new BusinessException("修改管理员失败，数据库未写入数据");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -188,7 +189,7 @@ public class AdminServiceImpl implements AdminService {
     public AdminVO info(Long adminId) {
         Admin admin = adminMapper.selectId(adminId);
         if (admin == null){
-            throw new BusinessException("管理员不存在", 404);
+            throw new BusinessException(ResultCode.ADMIN_NOT_FOUND);
         }
         AdminVO adminVO = new AdminVO(admin);
         if (admin.getRoleId() != null){

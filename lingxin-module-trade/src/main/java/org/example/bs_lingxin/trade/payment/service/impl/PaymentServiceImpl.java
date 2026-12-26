@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.trade.payment.service.impl;
 
+import org.example.bs_lingxin.common.enums.ResultCode;
 import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -35,7 +36,7 @@ public class PaymentServiceImpl implements PaymentService {
         BeanUtils.copyProperties(payment,paymentCreateDTO);
         int insert = paymentMappeer.insert(payment);
         if (insert <= 0){
-            throw new BusinessException("新增失败，请重试");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 
@@ -54,7 +55,7 @@ public class PaymentServiceImpl implements PaymentService {
         IPage<Payment> page = new Page<>(paymentPageQueryDTO.getCurrent(),paymentPageQueryDTO.getSize());
         IPage<Payment> paymentIPage = paymentMappeer.selectPage(page, wrapper);
         if (paymentIPage.getRecords() == null ||paymentIPage.getRecords().isEmpty()){
-            throw new BusinessException("查询失败");
+            throw new BusinessException(ResultCode.DATA_QUERY_FAILED);
         }
         return paymentIPage.getRecords();
     }
@@ -70,7 +71,7 @@ public class PaymentServiceImpl implements PaymentService {
                 .eq(tradeNo != null,Payment::getPaymentNo,tradeNo);
         List<Payment> payments = paymentMappeer.selectList(wrapper);
         if (payments == null || payments.isEmpty()){
-            throw new BusinessException("查询失败");
+            throw new BusinessException(ResultCode.DATA_QUERY_FAILED);
         }
         return payments;
     }
@@ -89,7 +90,7 @@ public class PaymentServiceImpl implements PaymentService {
                 .eq(paymentCreateDTO.getPayMethod() != null,Payment::getPayMethod,paymentCreateDTO.getPayMethod());
         int update = paymentMappeer.update(wrapper);
         if (update <= 0){
-            throw new BusinessException("修改失败");
+            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
 }
