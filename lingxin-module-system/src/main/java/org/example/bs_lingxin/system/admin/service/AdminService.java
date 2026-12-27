@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.system.admin.service;
 
+import org.example.bs_lingxin.common.PageResult;
 import org.example.bs_lingxin.system.admin.dto.AdminLoginDTO;
 import org.example.bs_lingxin.system.admin.dto.AdminPageQueryDTO;
 import org.example.bs_lingxin.system.admin.dto.AdminProfileDTO;
@@ -15,7 +16,7 @@ public interface AdminService {
 
     Admin login(AdminLoginDTO adminLoginDTO);
 
-    List<Admin> selectPage(AdminPageQueryDTO adminPageQueryDTO);
+    PageResult<Admin> selectPage(AdminPageQueryDTO adminPageQueryDTO);
 
     Admin selectId(Long id);
 

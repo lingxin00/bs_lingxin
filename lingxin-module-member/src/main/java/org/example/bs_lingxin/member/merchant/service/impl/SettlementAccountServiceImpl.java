@@ -3,6 +3,7 @@ package org.example.bs_lingxin.member.merchant.service.impl;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import java.util.List;
+import org.example.bs_lingxin.common.PageResult;
 import org.example.bs_lingxin.common.enums.ResultCode;
 import org.example.bs_lingxin.common.exception.BusinessException;
 import org.example.bs_lingxin.member.merchant.dto.SettlementAccountPageQueryDTO;
@@ -17,6 +18,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+/** 结算账户业务实现：账户查询、新增、修改与删除 */
 @Service
 public class SettlementAccountServiceImpl implements SettlementAccountService {
 
@@ -40,7 +42,7 @@ public class SettlementAccountServiceImpl implements SettlementAccountService {
      * 分页查询
      */
     @Override
-    public List<SettlementAccountVO> selectPage(SettlementAccountPageQueryDTO dto) {
+    public PageResult<SettlementAccountVO> selectPage(SettlementAccountPageQueryDTO dto) {
         Long current = dto.getCurrent();
         Long size = dto.getSize();
         if (current == null || current < 1) {
@@ -53,7 +55,9 @@ public class SettlementAccountServiceImpl implements SettlementAccountService {
             throw new BusinessException(ResultCode.PAGE_TOO_LARGE);
         }
         Long offset = (current - 1) * size;
-        return settlementAccountMapper.selectSettlementAccountPageOffset(dto, offset);
+        List<SettlementAccountVO> records = settlementAccountMapper.selectSettlementAccountPageOffset(dto, offset);
+        Long total = settlementAccountMapper.selectSettlementAccountCount(dto);
+        return PageResult.of(records, total == null ? 0L : total, current, size);
     }
 
     /**

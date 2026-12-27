@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.trade.cart.service.impl;
 
+import cn.dev33.satoken.stp.StpUtil;
 import org.example.bs_lingxin.common.enums.ResultCode;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -14,7 +15,9 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 
+/** 购物车业务实现：查询、添加、修改、勾选与删除 */
 @Service
 public class CartServiceImpl implements CartService {
 
@@ -25,26 +28,27 @@ public class CartServiceImpl implements CartService {
     }
 
     /**
-     * 查询我的购物车
+     * 查询我的购物车：userId 强制取当前登录用户，空车返回空列表
      * */
     @Override
-    public List<Cart> selectList(Long id) {
+    public List<Cart> selectList(Long userId) {
+        Long loginUserId = StpUtil.getLoginIdAsLong();
         LambdaQueryWrapper<Cart> wrapper = Wrappers.lambdaQuery(Cart.class)
-                .eq(Cart::getId,id);
+                .eq(Cart::getUserId, loginUserId)
+                .orderByDesc(Cart::getCreateTime);
         List<Cart> carts = cartMapper.selectList(wrapper);
-        if (carts == null || carts.isEmpty()){
-            throw new BusinessException(ResultCode.CART_EMPTY);
-        }
-        return carts;
+        return carts == null ? List.of() : carts;
     }
 
     /**
-     * 添加购物车
+     * 添加购物车：userId 强制取当前登录用户
      * */
     @Override
     public void addCart(CartAddDTO cartAddDTO) {
         Cart cart = new Cart();
-        BeanUtils.copyProperties(cartAddDTO,cart);
+        BeanUtils.copyProperties(cartAddDTO, cart);
+        cart.setId(null);
+        cart.setUserId(StpUtil.getLoginIdAsLong());
         int insert = cartMapper.insert(cart);
         if (insert <= 0){
             throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
@@ -55,24 +59,22 @@ public class CartServiceImpl implements CartService {
      * 全选/取消全选购物车
      * */
     @Override
-    public void checkAll(Integer selected, Long id) {
+    public void checkAll(Integer selected, Long userId) {
         Cart cart = new Cart();
         cart.setSelected(selected);
         LambdaUpdateWrapper<Cart> updateWrapper = Wrappers.lambdaUpdate(Cart.class)
-                .eq(Cart::getUserId, id);
-        int update = cartMapper.update(cart, updateWrapper);
-        if (update <= 0){
-            throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
-        }
+                .eq(Cart::getUserId, userId);
+        cartMapper.update(cart, updateWrapper);
     }
 
     /**
-     * 	修改购物车项(数量、选中状态)
+     * 	修改购物车项(数量、选中状态)，只能修改自己的购物车项
      * */
     @Override
     public void updateCart(Long id, CartUpdateDTO cartUpdateDTO) {
+        Cart existing = requireOwned(id);
         Cart cart = new Cart();
-        cart.setId(id);
+        cart.setId(existing.getId());
         cart.setQuantity(cartUpdateDTO.getQuantity());
         cart.setSelected(cartUpdateDTO.getSelected());
         int rows = cartMapper.updateById(cart);
@@ -82,27 +84,39 @@ public class CartServiceImpl implements CartService {
     }
 
     /**
-     * 物理删除购物车项
+     * 物理删除购物车项，只能删除自己的购物车项
      * */
     @Override
     public void deleteCart(Long id) {
-        int i = cartMapper.deleteById(id);
+        Cart existing = requireOwned(id);
+        int i = cartMapper.deleteById(existing.getId());
         if (i <= 0){
             throw new BusinessException(ResultCode.DATA_DELETE_FAILED);
         }
     }
 
     /**
-     * 清空已选中购物车项
+     * 清空已选中购物车项，没有已选项时视为成功
      * */
     @Override
-    public void deleteAllCart(Long id) {
+    public void deleteAllCart(Long userId) {
         LambdaQueryWrapper<Cart> wrapper = Wrappers.lambdaQuery(Cart.class)
-                .eq(Cart::getUserId, id)
+                .eq(Cart::getUserId, userId)
                 .eq(Cart::getSelected, 1);
-        int deleted = cartMapper.delete(wrapper);
-        if (deleted <= 0) {
-            throw new BusinessException(ResultCode.DATA_DELETE_FAILED);
+        cartMapper.delete(wrapper);
+    }
+
+    /**
+     * 校验购物车项存在且属于当前登录用户
+     */
+    private Cart requireOwned(Long id) {
+        if (id == null) {
+            throw new BusinessException(ResultCode.PARAM_REQUIRED);
         }
+        Cart cart = cartMapper.selectById(id);
+        if (cart == null || !Objects.equals(cart.getUserId(), StpUtil.getLoginIdAsLong())) {
+            throw new BusinessException(ResultCode.CART_ITEM_NOT_FOUND);
+        }
+        return cart;
     }
 }

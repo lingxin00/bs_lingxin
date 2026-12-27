@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.math.BigDecimal;
 import java.util.Map;
 
+/** 支付宝异步回调接口：验签并更新支付状态 */
 @Slf4j
 @RestController
 public class AlipayNotifyController {
@@ -20,6 +21,7 @@ public class AlipayNotifyController {
     @Value("${alipay.app-id}")
     private String appId;
 
+    /** 接收支付宝异步回调并验签更新支付状态 */
     @PostMapping("/api/alipay/notify")
     public String notify(@RequestParam Map<String,String> params){
         try{

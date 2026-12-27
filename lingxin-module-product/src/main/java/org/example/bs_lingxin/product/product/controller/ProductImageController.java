@@ -10,11 +10,11 @@ import org.example.bs_lingxin.product.product.vo.ProductImageVO;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
+/** 商品图片接口：按商品查图及图片增删改 */
 @Slf4j
 @RestController
-@RequestMapping("/api/product‑image")
+@RequestMapping("/api/product-image")
 public class ProductImageController {
 
     private final ProductImageService productImageService;
@@ -23,34 +23,39 @@ public class ProductImageController {
         this.productImageService = productImageService;
     }
 
+    /** 按商品 ID 查询图片列表 */
     @GetMapping("/listByProductId")
-    public Result<?> selectProductImage(@Valid @RequestParam ProductImageSaveDTO productImageSaveDTO){
-        List<ProductImage> productImages = productImageService.selectSpuId(productImageSaveDTO.getProductId());
+    public Result<List<ProductImageVO>> selectProductImage(@RequestParam Long productId){
+        List<ProductImage> productImages = productImageService.selectSpuId(productId);
         return Result.success(productImages.stream()
                 .map(ProductImageVO::new)
-                .collect(Collectors.toList()));
+                .toList());
     }
 
+    /** 按 ID 查询单张图片详情 */
     @GetMapping("/{id}")
-    public Result<?> selectImage(@PathVariable @Valid Long id){
+    public Result<ProductImageVO> selectImage(@PathVariable Long id){
         ProductImage productImage = productImageService.selectId(id);
         return Result.success(new ProductImageVO(productImage));
     }
 
+    /** 新增商品图片 */
     @PostMapping("/add")
-    public Result<?> addImage(@Valid @RequestParam ProductImageSaveDTO productImageSaveDTO){
+    public Result<Void> addImage(@Valid @RequestBody ProductImageSaveDTO productImageSaveDTO){
         productImageService.addImage(productImageSaveDTO);
         return Result.success();
     }
 
+    /** 修改商品图片 */
     @PutMapping("/{id}")
-    public Result<?> updateImage(@Valid @RequestParam ProductImageSaveDTO productImageSaveDTO){
-        productImageService.updateImage(productImageSaveDTO);
+    public Result<Void> updateImage(@PathVariable Long id, @Valid @RequestBody ProductImageSaveDTO productImageSaveDTO){
+        productImageService.updateImage(id, productImageSaveDTO);
         return Result.success();
     }
 
+    /** 删除商品图片 */
     @DeleteMapping("/{id}")
-    public Result<?> deleteImage(@PathVariable @Valid Long id){
+    public Result<Void> deleteImage(@PathVariable Long id){
         productImageService.delectImage(id);
         return Result.success();
     }

@@ -4,8 +4,6 @@ import lombok.Getter;
 
 /**
  * 全局统一状态码与提示文案。
- * 业务代码抛异常时统一使用：throw new BusinessException(ResultCode.XXX);
- * 需要补充具体上下文时：throw new BusinessException(ResultCode.XXX, "具体说明");
  */
 @Getter
 public enum ResultCode {
@@ -55,6 +53,7 @@ public enum ResultCode {
 
     /* ==================== 404 数据不存在 ==================== */
     DATA_NOT_FOUND(404, "数据不存在或已被删除"),
+    CART_ITEM_NOT_FOUND(404, "购物车项不存在"),
     DATA_EMPTY(404, "暂无符合条件的数据"),
     USER_NOT_FOUND(404, "用户不存在"),
     ADMIN_NOT_FOUND(404, "管理员不存在"),

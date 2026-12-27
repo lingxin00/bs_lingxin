@@ -1,4 +1,4 @@
-package org.example.bs_lingxin.framework.config.PasswordBCrypt;
+package org.example.bs_lingxin.framework.config.passwordBCrypt;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

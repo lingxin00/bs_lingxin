@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.system.role.service.impl;
 
+import org.example.bs_lingxin.common.PageResult;
 import org.example.bs_lingxin.common.enums.ResultCode;
 import org.example.bs_lingxin.system.role.dto.RolePageQueryDTO;
 import org.example.bs_lingxin.system.role.dto.RoleSaveDTO;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+/** 角色业务实现：角色查询与增删改 */
 @Service
 public class RoleServiceimpl implements RoleService {
 
@@ -24,8 +26,8 @@ public class RoleServiceimpl implements RoleService {
      * 分页查询角色
      */
     @Override
-    public List<Role> selectPage(RolePageQueryDTO rolePageQueryDTO) {
-        // 限制最大跳转页码20页
+    public PageResult<Role> selectPage(RolePageQueryDTO rolePageQueryDTO) {
+        // 限制最大跳转页码50页
         final long MAX_ALLOW_PAGE = 50;
         Long current = rolePageQueryDTO.getCurrent();
         Long size = rolePageQueryDTO.getSize();
@@ -40,10 +42,8 @@ public class RoleServiceimpl implements RoleService {
         }
         Long offset = (current-1) * size;
         List<Role> roles = roleMapper.selectRolePageOffset(rolePageQueryDTO, offset);
-        if (roles == null){
-            throw new BusinessException(ResultCode.DATA_EMPTY);
-        }
-        return roles;
+        Long total = roleMapper.selectRoleCount(rolePageQueryDTO);
+        return PageResult.of(roles, total == null ? 0L : total, current, size);
     }
 
     /**
@@ -85,12 +85,15 @@ public class RoleServiceimpl implements RoleService {
      * 修改角色
      * */
     @Override
-    public void updateRole(Role role1) {
-        Role role = roleMapper.selectId(role1.getId());
-        if (role == null){
-            throw new BusinessException(ResultCode.ROLE_NOT_FOUND);
-        }
-        int i = roleMapper.updateRole(role1);
+    public void updateRole(Long id, RoleSaveDTO roleSaveDTO) {
+        selectId(id);
+        Role role = new Role();
+        role.setId(id);
+        role.setRoleName(roleSaveDTO.getRoleName());
+        role.setRoleCode(roleSaveDTO.getRoleCode());
+        role.setDescription(roleSaveDTO.getDescription());
+        role.setStatus(roleSaveDTO.getStatus());
+        int i = roleMapper.updateRole(role);
         if (i ==0){
             throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
@@ -101,13 +104,10 @@ public class RoleServiceimpl implements RoleService {
      * */
     @Override
     public void removeRole(Long id) {
-        Role role = roleMapper.selectId(id);
-        if (role == null){
-            throw new BusinessException(ResultCode.ROLE_NOT_FOUND);
-        }
+        selectId(id);
         int i = roleMapper.logicDeleteRole(id);
         if (i == 0){
-            throw new RuntimeException("该角色已经被删除");
+            throw new BusinessException(ResultCode.DATA_DELETE_FAILED);
         }
     }
 }

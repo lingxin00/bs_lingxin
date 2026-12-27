@@ -1,11 +1,10 @@
 package org.example.bs_lingxin.system.admin.mapper;
 
+import java.util.List;
 import org.apache.ibatis.annotations.*;
 import org.example.bs_lingxin.system.admin.dto.AdminPageQueryDTO;
 import org.example.bs_lingxin.system.admin.dto.AdminQueryDTO;
 import org.example.bs_lingxin.system.admin.entity.Admin;
-
-import java.util.List;
 
 @Mapper
 public interface AdminMapper {

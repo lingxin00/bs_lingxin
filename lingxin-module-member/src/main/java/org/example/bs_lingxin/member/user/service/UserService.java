@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.member.user.service;
 
+import org.example.bs_lingxin.common.PageResult;
 import org.example.bs_lingxin.member.user.dto.UserLoginDTO;
 import org.example.bs_lingxin.member.user.dto.UserPageQueryDTO;
 import org.example.bs_lingxin.member.user.dto.UserProfileDTO;
@@ -29,7 +30,7 @@ public interface UserService {
     /**
      * 后台分页查询用户
      */
-    List<User> selectPage(UserPageQueryDTO dto);
+    PageResult<User> selectPage(UserPageQueryDTO dto);
 
     /**
      * 按ID查询用户（返回 VO，不含密码）

@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.trade.order.service.impl;
 
+import org.example.bs_lingxin.common.PageResult;
 import org.example.bs_lingxin.common.enums.ResultCode;
 import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -37,6 +38,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/** 主订单业务实现：创建订单、分页、详情与取消 */
 @Service
 public class MainOrderServiceImpl implements MainOrderService {
 
@@ -91,8 +93,19 @@ public class MainOrderServiceImpl implements MainOrderService {
      * 我的订单分页
      * */
     @Override
-    public List<MainOrder> selectPageOrder(OrderPageQueryDTO orderPageQueryDTO) {
+    public PageResult<MainOrder> selectPageOrder(OrderPageQueryDTO orderPageQueryDTO) {
         // "我的订单"：userId 强制从 token 取，不使用前端传参，防止越权查看他人订单
+        Long current = orderPageQueryDTO.getCurrent();
+        Long size = orderPageQueryDTO.getSize();
+        if (current == null || current < 1) {
+            throw new BusinessException(ResultCode.PAGE_INVALID);
+        }
+        if (size == null || size < 1) {
+            throw new BusinessException(ResultCode.PAGE_SIZE_INVALID);
+        }
+        if (current > 50) {
+            throw new BusinessException(ResultCode.PAGE_TOO_LARGE);
+        }
         Long userId = StpUtil.getLoginIdAsLong();
         LambdaQueryWrapper<MainOrder> wrapper = Wrappers.lambdaQuery(MainOrder.class)
                 .eq(MainOrder::getUserId, userId)
@@ -105,10 +118,8 @@ public class MainOrderServiceImpl implements MainOrderService {
                 .orderByDesc(MainOrder::getCreateTime);
         Page<MainOrder> page = new Page<>(orderPageQueryDTO.getCurrent(), orderPageQueryDTO.getSize());
         IPage<MainOrder> pageResult = mainOrderMapper.selectPage(page, wrapper);
-        if (pageResult.getRecords() == null || pageResult.getRecords().isEmpty()){
-            throw new BusinessException(ResultCode.DATA_QUERY_FAILED);
-        }
-        return pageResult.getRecords();
+        return PageResult.of(pageResult.getRecords(), pageResult.getTotal(),
+                orderPageQueryDTO.getCurrent(), orderPageQueryDTO.getSize());
     }
 
     /**

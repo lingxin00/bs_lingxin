@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.system.operationlog.service.impl;
 
+import org.example.bs_lingxin.common.PageResult;
 import org.example.bs_lingxin.common.enums.ResultCode;
 import lombok.extern.slf4j.Slf4j;
 import org.example.bs_lingxin.system.operationlog.dto.OperationLogPageQueryDTO;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+/** 操作日志业务实现：异步写入与分页查询 */
 @Slf4j
 @Service
 public class OperationLogServiceImpl implements OperationLogService {
@@ -51,7 +53,7 @@ public class OperationLogServiceImpl implements OperationLogService {
      * 分页查询操作日志
      */
     @Override
-    public List<OperationLog> pageQuery(OperationLogPageQueryDTO dto) {
+    public PageResult<OperationLog> pageQuery(OperationLogPageQueryDTO dto) {
         Long current = dto.getCurrent();
         Long size = dto.getSize();
 
@@ -65,11 +67,9 @@ public class OperationLogServiceImpl implements OperationLogService {
             throw new BusinessException(ResultCode.PAGE_TOO_LARGE);
         }
 
-        List<OperationLog> logs = operationLogMapper.selectOperationLogPageOffset(dto);
-
-        if (logs == null) {
-            throw new BusinessException(ResultCode.DATA_EMPTY);
-        }
-        return logs;
+        Long offset = (current - 1) * size;
+        List<OperationLog> logs = operationLogMapper.selectOperationLogPageOffset(dto, offset);
+        Long total = operationLogMapper.selectOperationLogCount(dto);
+        return PageResult.of(logs, total == null ? 0L : total, current, size);
     }
 }

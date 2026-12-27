@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.system.admin.service.impl;
 
+import org.example.bs_lingxin.common.PageResult;
 import org.example.bs_lingxin.common.enums.ResultCode;
 import org.example.bs_lingxin.system.admin.dto.AdminLoginDTO;
 import org.example.bs_lingxin.system.admin.dto.AdminPageQueryDTO;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import java.util.List;
 
+/** 管理员业务实现：登录、资料维护与管理员管理 */
 @Service
 public class AdminServiceImpl implements AdminService {
 
@@ -54,8 +56,8 @@ public class AdminServiceImpl implements AdminService {
      * 分页查询管理员
      */
     @Override
-    public List<Admin> selectPage(AdminPageQueryDTO adminPageQueryDTO) {
-        // 限制最大跳转页码20页
+    public PageResult<Admin> selectPage(AdminPageQueryDTO adminPageQueryDTO) {
+        // 限制最大跳转页码50页
         final long MAX_ALLOW_PAGE = 50;
         Long current = adminPageQueryDTO.getCurrent();
         Long size = adminPageQueryDTO.getSize();
@@ -70,10 +72,8 @@ public class AdminServiceImpl implements AdminService {
         }
         Long offset = (current-1) * size;
         List<Admin> admins= adminMapper.selectAdminPageOffset(adminPageQueryDTO,offset);
-        if (admins == null){
-            throw new BusinessException(ResultCode.DATA_EMPTY);
-        }
-        return admins;
+        Long total = adminMapper.selectAdminCount(adminPageQueryDTO);
+        return PageResult.of(admins, total == null ? 0L : total, current, size);
     }
 
     /**
@@ -122,6 +122,7 @@ public class AdminServiceImpl implements AdminService {
      * 只允许改 realName / phone / email / avatar / password，
      * username、status、roleId 不在 DTO 里，不会被覆盖。
      * */
+    /** 管理员修改自身资料 */
     @Override
     public void updateProfile(Long adminId, AdminProfileDTO adminProfileDTO) {
         Admin admin1 = adminMapper.selectId(adminId);

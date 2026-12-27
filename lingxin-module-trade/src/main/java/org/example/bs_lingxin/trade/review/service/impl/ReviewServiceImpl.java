@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.trade.review.service.impl;
 
+import org.example.bs_lingxin.common.PageResult;
 import org.example.bs_lingxin.common.enums.ResultCode;
 import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -24,6 +25,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+/** 评价业务实现：初评、追评、查询、隐藏与删除 */
 @Service
 public class ReviewServiceImpl implements ReviewService {
 
@@ -92,7 +94,18 @@ public class ReviewServiceImpl implements ReviewService {
      * 商品评价列表：按 SKU 分页，默认查初评且只展示正常展示的评价
      * */
     @Override
-    public List<Review> selectPage(ReviewPageQueryDTO reviewPageQueryDTO) {
+    public PageResult<Review> selectPage(ReviewPageQueryDTO reviewPageQueryDTO) {
+        Long current = reviewPageQueryDTO.getCurrent();
+        Long size = reviewPageQueryDTO.getSize();
+        if (current == null || current < 1) {
+            throw new BusinessException(ResultCode.PAGE_INVALID);
+        }
+        if (size == null || size < 1) {
+            throw new BusinessException(ResultCode.PAGE_SIZE_INVALID);
+        }
+        if (current > 50) {
+            throw new BusinessException(ResultCode.PAGE_TOO_LARGE);
+        }
         LambdaQueryWrapper<Review> wrapper = Wrappers.lambdaQuery(Review.class)
                 .eq(reviewPageQueryDTO.getId() != null, Review::getId, reviewPageQueryDTO.getId())
                 .eq(reviewPageQueryDTO.getSkuId() != null, Review::getSkuId, reviewPageQueryDTO.getSkuId())
@@ -108,12 +121,9 @@ public class ReviewServiceImpl implements ReviewService {
                 .eq(reviewPageQueryDTO.getStatus() != null, Review::getStatus, reviewPageQueryDTO.getStatus())
                 .eq(reviewPageQueryDTO.getStatus() == null, Review::getStatus, 1)
                 .orderByDesc(Review::getCreateTime);
-        Page<Review> page = new Page<>(reviewPageQueryDTO.getCurrent(), reviewPageQueryDTO.getSize());
+        Page<Review> page = new Page<>(current, size);
         IPage<Review> pageResult = reviewMapper.selectPage(page, wrapper);
-        if (pageResult.getRecords() == null || pageResult.getRecords().isEmpty()){
-            throw new BusinessException(ResultCode.DATA_QUERY_FAILED);
-        }
-        return pageResult.getRecords();
+        return PageResult.of(pageResult.getRecords(), pageResult.getTotal(), current, size);
     }
 
     /**

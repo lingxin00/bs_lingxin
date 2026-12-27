@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.member.merchant.service;
 
+import org.example.bs_lingxin.common.PageResult;
 import org.example.bs_lingxin.member.merchant.dto.MerchantLoginDTO;
 import org.example.bs_lingxin.member.merchant.dto.MerchantPageQueryDTO;
 import org.example.bs_lingxin.member.merchant.dto.MerchantProfileDTO;
@@ -12,7 +13,7 @@ public interface MerchantService {
 
     Merchant login(MerchantLoginDTO merchantLoginDTO);
 
-    List<Merchant> selectpage(MerchantPageQueryDTO merchantPageQueryDTO);
+    PageResult<Merchant> selectPage(MerchantPageQueryDTO merchantPageQueryDTO);
 
     Merchant selectId(Long id);
 

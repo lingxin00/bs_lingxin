@@ -3,6 +3,7 @@ package org.example.bs_lingxin.member.merchant.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import java.util.List;
+import org.example.bs_lingxin.common.PageResult;
 import org.example.bs_lingxin.common.enums.ResultCode;
 import org.example.bs_lingxin.common.exception.BusinessException;
 import org.example.bs_lingxin.member.merchant.dto.MerchantLoginDTO;
@@ -17,6 +18,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+/** 商家业务实现：登录校验、分页查询与商家信息维护 */
 @Service
 public class MerchantServiceImpl implements MerchantService {
 
@@ -53,7 +55,7 @@ public class MerchantServiceImpl implements MerchantService {
      * 分页查询商家
      * */
     @Override
-    public List<Merchant> selectpage(MerchantPageQueryDTO merchantPageQueryDTO) {
+    public PageResult<Merchant> selectPage(MerchantPageQueryDTO merchantPageQueryDTO) {
         // 限制最大跳转页码50页
         final long MAX_ALLOW_PAGE = 50;
         Long current = merchantPageQueryDTO.getCurrent();
@@ -69,10 +71,8 @@ public class MerchantServiceImpl implements MerchantService {
         }
         Long offset = (current-1) * size;
         List<Merchant> merchants = merchantMapper.selectMerchantPageOffset(merchantPageQueryDTO,offset);
-        if (merchants == null){
-            throw new BusinessException(ResultCode.DATA_NOT_FOUND);
-        }
-        return merchants;
+        Long total = merchantMapper.selectMerchantCount(merchantPageQueryDTO);
+        return PageResult.of(merchants, total == null ? 0L : total, current, size);
     }
 
     /**

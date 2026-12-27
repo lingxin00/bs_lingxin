@@ -1,4 +1,4 @@
-package org.example.bs_lingxin.framework.config.MybatisPlusConfig;
+package org.example.bs_lingxin.framework.config.mybatisPlusConfig;
 
 import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;

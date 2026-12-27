@@ -1,6 +1,7 @@
 package org.example.bs_lingxin.trade.payment.service;
 
 
+import org.example.bs_lingxin.common.PageResult;
 import org.example.bs_lingxin.trade.payment.dto.PaymentCreateDTO;
 import org.example.bs_lingxin.trade.payment.dto.PaymentPageQueryDTO;
 import org.example.bs_lingxin.trade.payment.entity.Payment;
@@ -11,7 +12,7 @@ public interface PaymentService {
 
     void addPayment(PaymentCreateDTO paymentCreateDTO);
 
-    List<Payment> selectPagePayment(PaymentPageQueryDTO paymentPageQueryDTO);
+    PageResult<Payment> selectPagePayment(PaymentPageQueryDTO paymentPageQueryDTO);
 
     List<Payment> selectPaymentId(String tradeNo);
 

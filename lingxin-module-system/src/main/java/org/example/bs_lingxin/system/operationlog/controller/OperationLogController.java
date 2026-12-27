@@ -1,17 +1,18 @@
 package org.example.bs_lingxin.system.operationlog.controller;
 
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
+import org.example.bs_lingxin.common.PageResult;
 import org.example.bs_lingxin.common.Result;
-import org.example.bs_lingxin.common.enums.ResultCode;
 import org.example.bs_lingxin.system.operationlog.dto.OperationLogPageQueryDTO;
 import org.example.bs_lingxin.system.operationlog.entity.OperationLog;
 import org.example.bs_lingxin.system.operationlog.service.OperationLogService;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
+/** 操作日志接口：分页查询操作日志 */
 @Slf4j
 @RestController
 @RequestMapping("/api/operation-log")
@@ -27,12 +28,8 @@ public class OperationLogController {
      * 分页查询操作日志
      */
     @GetMapping("/page")
-    public Result<List<OperationLog>> page(OperationLogPageQueryDTO dto) {
-        if (dto == null){
-            return Result.fail(ResultCode.BAD_REQUEST, "请求参数不能为空");
-        }
-        List<OperationLog> list = operationLogService.pageQuery(dto);
-        return Result.success(list);
+    public Result<PageResult<OperationLog>> page(@Valid @ModelAttribute OperationLogPageQueryDTO dto) {
+        return Result.success(operationLogService.pageQuery(dto));
     }
 
 }

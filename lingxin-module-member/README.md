@@ -1,75 +1,89 @@
 # lingxin-module-member
 
-**账号主体域**：C 端普通消费者账号，以及入驻商家的店铺主体与收款账户。
+账号主体模块：C 端用户、收货地址、商家、商家结算账户。全链路（Controller → Service → Mapper → XML）已实现。
 
-把「用户」和「商家」放在同一个模块，是因为两者结构完全同构——都是一张主表加一张附属表，都只有登录、资料、状态维护，既没有复杂状态机，也不参与下单事务。
+## 目录（包 `org.example.bs_lingxin.member` 下）
 
----
+| 子包 | 内容 |
+|---|---|
+| `user` | `UserController("/api/user")`、`UserServiceImpl`、`UserMapper` + `UserMapper.xml`、实体 `User`，DTO：`UserLoginDTO/UserRegisterDTO/UserPageQueryDTO/UserProfileDTO/UserStatusDTO/UserUpdateDTO`，VO：`UserLoginVO/UserVO` |
+| `userAddress` | `UserAddressController("/api/user-address")`、`UserAddressServiceImpl`、`UserAddressMapper`、`UserAddress`、`UserAddressSaveDTO/UserAddressVO` |
+| `merchant` | `MerchantController("/api/merchant")`、`MerchantServiceImpl`、`MerchantMapper` + `MerchantMapper.xml`、`Merchant`，DTO：`MerchantLoginDTO/MerchantPageQueryDTO/MerchantProfileDTO/MerchantSaveDTO`，VO：`MerchantLoginVO/MerchantVO` |
+| `settlementAccount` | `SettlementAccountController("/api/settlement-account")`、`SettlementAccountServiceImpl`、`SettlementAccountMapper` + `SettlementAccountMapper.xml`、`SettlementAccount`、`SettlementAccountPageQueryDTO/SettlementAccountSaveDTO/SettlementAccountVO` |
 
-## 一、职责范围
+三套账号共用 Sa-Token，通过 device 区分：管理员 `admin`、商家 `merchant`、用户 `user`（常量在 `lingxin-common` 的 `LoginDevice`）。密码统一 BCrypt。
 
-| 子域 | 表 | 说明 |
+## 用户 `/api/user`
+
+| 方法 | 路径 | 说明 |
 |---|---|---|
-| C 端用户 | `user` | 普通消费者账号：注册、登录、资料、收货地址 |
-| 收货地址 | `user_address` | 一个用户多条地址，可设默认，物理删除 |
-| 商家主体 | `merchant` | 入驻食品店铺，拥有独立登录入口，管理自己的商品与订单 |
-| 收款账户 | `settlement_account` | 商家的银行卡 / 支付宝 / 微信收款信息，平台结算打款使用 |
+| POST | `/login` | `@Valid @RequestBody UserLoginDTO{phone,password}`；按手机号查；`status==0` 抛 `ACCOUNT_DISABLED`；成功后更新 `lastLoginTime/lastLoginIp`（IP 由 `X-Forwarded-For` 第一段→`X-Real-IP`→remoteAddr 解析，截断 50），`StpUtil.login(userId, device=user)`，写 Redis `user:online:<token>`，返回 `UserLoginVO`（含 token） |
+| POST | `/register` | `@Valid @RequestBody UserRegisterDTO{username,phone,password,nickname}`；username/phone 查重；昵称空用 username；默认 status=1、isDeleted=0 |
+| GET | `/page` | `@Valid @ModelAttribute UserPageQueryDTO{phone,status}` + 分页参数；MP 分页，`current>50` 抛 `PAGE_TOO_LARGE`，返回 `PageResult<UserVO>`（含 total/pages，空页 records 为空） |
+| GET | `/info` | 当前用户 `UserVO`（id 取自 token） |
+| GET | `/{id:\d+}` | 按 id 查 `UserVO` |
+| PUT | `/status/{id:\d+}` | 改状态（仅 0/1） |
+| PUT | `/{id:\d+}` | 管理员改用户（`UserUpdateDTO`：username/phone/email/avatar/nickname/status/password；查重 username/phone/email；密码有值才加密；密码为空保留原值） |
+| PUT | `/profile` | 当前用户改 `nickname/avatar/email`（email 唯一校验） |
+| DELETE | `/{id:\d+}` | 逻辑删除 |
 
-**不负责**：后台员工账号（在 `lingxin-module-system`）、商品与库存（在 `lingxin-module-product`）、订单与售后（在 `lingxin-module-trade`）。
+用户接口无 `@OperationRecord`。`UserMapper` 有 `selectUserPageOffset/selectUserCount` XML，但 Service 实际走 MP 分页；查重 SQL 为原生 `@Select`，不带 `is_deleted` 过滤（逻辑删行仍占唯一值）。
 
----
+## 收货地址 `/api/user-address`
 
-## 二、当前状态
+仅 `device=user` 可访问。所有操作以 `StpUtil.getLoginIdAsLong()` 为 userId，不信任前端传入。
 
-**只有数据层，尚无业务层。** 已建好 Entity / DTO / VO 共 15 个类，但**没有 Controller、Service、Mapper、XML**，接口暂不可用。
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/list` | 当前用户地址列表，按 `isDefault desc, id desc` |
+| GET | `/default` | 默认地址（`isDefault=1` 最新一条；无则 `DEFAULT_ADDRESS_NOT_FOUND`） |
+| GET | `/{id}` | 详情；非本人或不存在统一 `ADDRESS_NOT_FOUND` |
+| POST | `/add` | `@RequestBody UserAddressSaveDTO`；忽略传入 id；该用户第一条地址强制设为默认；设默认前清空其它默认 |
+| PUT | `/{id}` | 修改（路径 id 优先）；userId 只认 token；isDefault 为 null 时按 0 |
+| DELETE | `/{id}` | 物理删除（表无 `@TableLogic`）；删除的是默认地址时，把该用户最新一条设为默认 |
 
-| 业务包 | 实体 | DTO | VO |
-|---|---|---|---|
-| `member.user` | `User`（user）、`UserAddress`（user_address） | `UserLoginDTO` 登录、`UserRegisterDTO` 注册、`UserProfileDTO` 改资料、`UserPageQueryDTO` 后台分页 | `UserVO` 脱敏信息、`UserLoginVO` 含 token |
-| `member.merchant` | `Merchant`（merchant）、`SettlementAccount`（settlement_account） | `MerchantLoginDTO` 商家登录、`MerchantSaveDTO` 新增/修改、`MerchantPageQueryDTO` 后台分页 | `MerchantVO` 商家信息、`MerchantLoginVO` 含 token |
+`UserAddressSaveDTO`：`receiverName @NotBlank / receiverPhone @NotBlank / province / city / district / detail @NotBlank / postalCode / isDefault`。
 
----
+## 商家 `/api/merchant`
 
-## 三、规划中的能力
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| POST | `/login` | `@Valid @RequestBody MerchantLoginDTO`；username+BCrypt 校验（**未检查 status 封禁**）；`StpUtil.login(id, device=merchant)`；写 Redis `merchant:online:<token>`；返回 `MerchantLoginVO`（含 token） |
+| POST | `/logout` | 删缓存 + 登出 |
+| GET | `/info` | 当前商家 `MerchantVO`（不含 password） |
+| PUT | `/profile` | `@Valid @RequestBody MerchantProfileDTO`（merchantName/merchantCode/contact*/address/logo/description/password；密码留空不修改） |
+| DELETE | `/profile` | 当前商家注销（逻辑删） |
+| GET | `/page` | `@Valid @ModelAttribute MerchantPageQueryDTO`；XML offset 分页（`current`≤50），返回 `PageResult<MerchantVO>`（含 total，列清单不含 password，空页 records 为空） |
+| GET | `/getByUsername` | 按 username 查询（`MerchantPageQueryDTO`） |
+| POST | `/add` | `@Valid @RequestBody MerchantSaveDTO`；密码必填；username 查重（`countUsernameExcludeId`，包含已逻辑删除行） |
+| GET | `/{id:\d+}` | 按 id 查（`MerchantVO`） |
+| PUT | `/{id:\d+}` | 管理员改商家（`MerchantSaveDTO`；可改 username/merchantName/merchantCode/contact*/address/logo/description/status/password） |
+| DELETE | `/{id:\d+}` | 逻辑删除 |
 
-从已有 DTO / VO 可以反推出待实现的功能：
+`MerchantMapper.xml`：列片段刻意排除 password；条件 `is_deleted=0`，支持 merchantName 模糊、其余等值、createTime 区间，`ORDER BY id ASC LIMIT offset, size`。无 `@OperationRecord`。`MerchantServiceImpl` 中有拼写 `delect()`。
 
-- **用户端**：注册、登录（签发 token）、查看与修改个人资料、收货地址增删改查与默认地址切换
-- **商家端**：独立登录入口（与 C 端用户、后台管理员三套 loginType 隔离）、入驻资料维护、收款账户绑定
-- **后台端**：分页查询用户列表、分页查询商家列表、禁用 / 启用账号
+## 结算账户 `/api/settlement-account`
 
-落地时需要补：4 个 Mapper 接口 + 4 份 XML、4 组 Service、3 个 Controller（user / merchant / address）。
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/list` | `@Valid @ModelAttribute SettlementAccountPageQueryDTO{merchantId}` + 分页；XML offset 分页（`current`≤50），返回 `PageResult<SettlementAccountVO>`（含 total；LEFT JOIN merchant，带 merchantName，空页 records 为空） |
+| GET | `/getByMerchantId` | `?merchantId=` 查列表 |
+| GET | `/{id}` | 详情 |
+| POST | `/add` | `@Valid @RequestBody SettlementAccountSaveDTO`；校验商家存在；accountType=1（银行卡）时 bankName 必填；isDefault=1 时先清空同商家其它默认；status 默认 1、isDefault 默认 0 |
+| PUT | `/{id}` | `@PathVariable Long id` + `@Valid @RequestBody SettlementAccountSaveDTO`；同上校验；路径 id 优先 |
+| DELETE | `/{id}` | 物理删除（表无 `@TableLogic`） |
 
----
+**越权风险**：`/api/settlement-account/**` 不在 `SaTokenConfig` 的 device 限制前缀内，任意已登录身份（用户/商家/管理员）都能调用；Service 也未从登录态限制目标商家。建议加身份与商家归属校验。
 
-## 四、依赖
+## 表与字段要点
 
-### 直接依赖
+- `user`：id、username、password、phone、email、avatar、nickname、status、isDeleted(`@TableLogic`)、lastLoginTime、lastLoginIp、createTime、updateTime。
+- `user_address`：id、userId、receiverName、receiverPhone、province、city、district、detail、postalCode、isDefault、createTime、updateTime。
+- `merchant`：id、username、password、merchantName、merchantCode、contactName、contactPhone、contactEmail、address、logo、description、status、isDeleted、createTime、updateTime。
+- `settlement_account`：id、merchantId、accountName、accountNumber、bankName、accountType（1 银行卡 2 支付宝 3 微信）、isDefault、status、createTime、updateTime。
 
-| 依赖 | 用途 |
-|---|---|
-| `lingxin-common` | `Result` / 异常 / `BasePageQueryDTO` |
-| `mybatis-plus-spring-boot4-starter` | 实体注解与 Mapper |
-| `lombok` | 编译期，`optional` |
+仓库未附这些表的建表 SQL，需从已有库导出。
 
-### 模块依赖
+## 依赖
 
-| 方向 | 模块 |
-|---|---|
-| 本模块依赖 | `lingxin-common` |
-| 依赖本模块 | `lingxin-server` |
-| 传递获得 | `spring-boot-starter-webmvc`、`spring-boot-starter-validation`、Jackson（经 common） |
-| 明确不依赖 | `lingxin-module-product`、`lingxin-module-trade`、`lingxin-module-system` |
-
-**两个待补项**：
-
-1. **登录缺鉴权依赖**。本模块现在拿不到 `StpUtil`，实现登录时要先解决——加 `lingxin-framework` 依赖，或依赖 `lingxin-module-system` 暴露的 `LoginApi`。后一种更好，避免 Sa-Token 实现渗到每个模块。
-2. **不依赖 product / trade 是刻意设计**。商家的商品数、订单数这类统计，应由对方模块提供查询接口，而不是在 member 里直接 join 对方的表。反向依赖同样禁止——`product`/`trade` 需要商家名称时，来这里要接口，不许绕过。
-
----
-
-## 五、边界与后续演进
-
-- **资金结算不在这里**。`settlement_account` 现在只是收款账户的登记信息。一旦开始做对账、结算单、打款流水，应单独拆出 `lingxin-module-finance`——资金逻辑的安全等级与 C 端登录完全不是一回事，不能混在同一模块。
-- **权限不在这里**。商家后台如果要做子账号、店员权限，那属于 `lingxin-module-system` 的角色体系，不要往 member 里加 role 概念。
-- 三套账号体系（admin / user / merchant）务必使用**不同的 Sa-Token loginType**，否则会出现「C 端用户 token 能访问后台接口」这类越权问题。
+`lingxin-common`、`lingxin-framework`、`mybatis-plus-spring-boot4-starter`、`spring-data-redis`、Lombok（optional）。BCrypt 使用 `PasswordEncoder`（来自 framework）。

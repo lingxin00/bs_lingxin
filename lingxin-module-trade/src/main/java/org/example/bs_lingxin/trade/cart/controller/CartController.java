@@ -12,8 +12,8 @@ import org.example.bs_lingxin.trade.cart.vo.CartVO;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
+/** 购物车接口：查询、添加、修改、全选与删除购物车项 */
 @Slf4j
 @RestController
 @RequestMapping("/api/cart")
@@ -25,41 +25,45 @@ public class CartController {
         this.cartService = cartService;
     }
 
+    /** 查询当前用户的购物车列表 */
     @GetMapping("/list")
-    public Result<?> selectList(){
-        Long userId = StpUtil.getLoginIdAsLong();
-        List<Cart> carts = cartService.selectList(userId);
-        return Result.success(carts.stream().map(CartVO::new).collect(Collectors.toList()));
+    public Result<List<CartVO>> selectList(){
+        List<Cart> carts = cartService.selectList(StpUtil.getLoginIdAsLong());
+        return Result.success(carts.stream().map(CartVO::new).toList());
     }
 
+    /** 添加商品到购物车 */
     @PostMapping("/add")
-    public Result<?> addCart(@Valid @RequestParam CartAddDTO cartAddDTO){
+    public Result<Void> addCart(@Valid @RequestBody CartAddDTO cartAddDTO){
         cartService.addCart(cartAddDTO);
         return Result.success();
     }
 
+    /** 修改购物车项数量与选中状态 */
     @PutMapping("/{id}")
-    public Result<?> updateCart(@Valid Long id, @Valid @RequestParam CartUpdateDTO cartUpdateDTO){
-        cartService.updateCart(id,cartUpdateDTO);
+    public Result<Void> updateCart(@PathVariable Long id, @Valid @RequestBody CartUpdateDTO cartUpdateDTO){
+        cartService.updateCart(id, cartUpdateDTO);
         return Result.success();
     }
 
+    /** 全选或取消全选当前用户的购物车项 */
     @PutMapping("/checkAll")
-    public Result<?> checkAllCart(Integer selected,Long id){
-        cartService.checkAll(selected,id);
+    public Result<Void> checkAllCart(@RequestParam Integer selected){
+        cartService.checkAll(selected, StpUtil.getLoginIdAsLong());
         return Result.success();
     }
 
+    /** 删除单个购物车项 */
     @DeleteMapping("/{id}")
-    public Result<?> deleteId(@Valid @PathVariable Long id){
+    public Result<Void> deleteId(@PathVariable Long id){
         cartService.deleteCart(id);
         return Result.success();
     }
 
+    /** 清空已选中的购物车项 */
     @DeleteMapping("/clearSelected")
-    public Result<?> deleteAll(){
-        Long userId = StpUtil.getLoginIdAsLong();
-        cartService.deleteAllCart(userId);
+    public Result<Void> deleteAll(){
+        cartService.deleteAllCart(StpUtil.getLoginIdAsLong());
         return Result.success();
     }
 }

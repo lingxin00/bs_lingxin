@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.trade.aftersale.service.impl;
 
+import org.example.bs_lingxin.common.PageResult;
 import org.example.bs_lingxin.common.enums.ResultCode;
 import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -17,8 +18,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
+/** 售后单业务实现：申请、审核、签收与分页查询 */
 @Service
 public class ReturnOrderServiceImpl implements ReturnOrderService {
 
@@ -45,16 +46,11 @@ public class ReturnOrderServiceImpl implements ReturnOrderService {
      * 	我的售后列表：userId 强制取当前登录用户，防止越权查看他人售后单
      * */
     @Override
-    public List<ReturnOrder> returnOrderPage(ReturnOrderPageQueryDTO returnOrderPageQueryDTO) {
+    public PageResult<ReturnOrder> returnOrderPage(ReturnOrderPageQueryDTO returnOrderPageQueryDTO) {
         Long userId = StpUtil.getLoginIdAsLong();
         LambdaQueryWrapper<ReturnOrder> wrapper = buildPageWrapper(returnOrderPageQueryDTO)
                 .eq(ReturnOrder::getUserId, userId);
-        Page<ReturnOrder> page = new Page<>(returnOrderPageQueryDTO.getCurrent(), returnOrderPageQueryDTO.getSize());
-        List<ReturnOrder> records = returnOrderMapper.selectPage(page, wrapper).getRecords();
-        if (records == null || records.isEmpty()){
-            throw new BusinessException(ResultCode.DATA_QUERY_FAILED);
-        }
-        return records;
+        return selectPage(returnOrderPageQueryDTO, wrapper);
     }
 
     /**
@@ -87,14 +83,28 @@ public class ReturnOrderServiceImpl implements ReturnOrderService {
      * 	后台售后分页：不额外限定用户，管理员可按 DTO 中的 userId 等条件筛选
      * */
     @Override
-    public List<ReturnOrder> returnOrderPageAdmin(ReturnOrderPageQueryDTO returnOrderPageQueryDTO) {
+    public PageResult<ReturnOrder> returnOrderPageAdmin(ReturnOrderPageQueryDTO returnOrderPageQueryDTO) {
         LambdaQueryWrapper<ReturnOrder> wrapper = buildPageWrapper(returnOrderPageQueryDTO);
-        Page<ReturnOrder> page = new Page<>(returnOrderPageQueryDTO.getCurrent(), returnOrderPageQueryDTO.getSize());
-        List<ReturnOrder> records = returnOrderMapper.selectPage(page, wrapper).getRecords();
-        if (records == null || records.isEmpty()){
-            throw new BusinessException(ResultCode.DATA_QUERY_FAILED);
+        return selectPage(returnOrderPageQueryDTO, wrapper);
+    }
+
+    /**
+     * 分页查询售后单，空结果返回空页而不是抛业务异常
+     */
+    private PageResult<ReturnOrder> selectPage(ReturnOrderPageQueryDTO dto, LambdaQueryWrapper<ReturnOrder> wrapper) {
+        final long MAX_ALLOW_PAGE = 50;
+        if (dto.getCurrent() == null || dto.getCurrent() < 1) {
+            throw new BusinessException(ResultCode.PAGE_INVALID);
         }
-        return records;
+        if (dto.getSize() == null || dto.getSize() < 1) {
+            throw new BusinessException(ResultCode.PAGE_SIZE_INVALID);
+        }
+        if (dto.getCurrent() > MAX_ALLOW_PAGE) {
+            throw new BusinessException(ResultCode.PAGE_TOO_LARGE);
+        }
+        Page<ReturnOrder> page = new Page<>(dto.getCurrent(), dto.getSize());
+        Page<ReturnOrder> result = returnOrderMapper.selectPage(page, wrapper);
+        return PageResult.of(result.getRecords(), result.getTotal(), dto.getCurrent(), dto.getSize());
     }
 
     /**

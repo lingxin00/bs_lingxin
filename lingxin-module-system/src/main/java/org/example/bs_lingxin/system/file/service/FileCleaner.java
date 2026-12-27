@@ -1,12 +1,12 @@
 package org.example.bs_lingxin.system.file.service;
 
-import org.example.bs_lingxin.system.file.config.FileProperties;
-import org.springframework.scheduling.annotation.Async;
-import org.springframework.stereotype.Component;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import org.example.bs_lingxin.system.file.config.FileProperties;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Component;
 
 /**
  * 异步删除文件
@@ -20,7 +20,7 @@ public class FileCleaner {
     }
 
 
-    @Async
+    @Async("logExecutor")
     public void deleteQuietly(String objectKey) {
         try {
             //构造基准根目录

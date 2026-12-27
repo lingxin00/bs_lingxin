@@ -1,19 +1,7 @@
 package org.example.bs_lingxin.system.file.service.impl;
 
-import org.example.bs_lingxin.common.enums.ResultCode;
 import cn.dev33.satoken.stp.StpUtil;
 import jakarta.servlet.http.HttpServletResponse;
-import org.example.bs_lingxin.common.constant.LoginDevice;
-import org.example.bs_lingxin.common.exception.BusinessException;
-import org.example.bs_lingxin.system.file.VO.BatchResultVO;
-import org.example.bs_lingxin.system.file.VO.FileVO;
-import org.example.bs_lingxin.system.file.config.FileProperties;
-import org.example.bs_lingxin.system.file.enity.SysFile;
-import org.example.bs_lingxin.system.file.mapper.SysFileMapper;
-import org.example.bs_lingxin.system.file.service.FileCleaner;
-import org.example.bs_lingxin.system.file.service.FileService;
-import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -25,7 +13,20 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import org.example.bs_lingxin.common.constant.LoginDevice;
+import org.example.bs_lingxin.common.enums.ResultCode;
+import org.example.bs_lingxin.common.exception.BusinessException;
+import org.example.bs_lingxin.system.file.VO.BatchResultVO;
+import org.example.bs_lingxin.system.file.VO.FileVO;
+import org.example.bs_lingxin.system.file.config.FileProperties;
+import org.example.bs_lingxin.system.file.enity.SysFile;
+import org.example.bs_lingxin.system.file.mapper.SysFileMapper;
+import org.example.bs_lingxin.system.file.service.FileCleaner;
+import org.example.bs_lingxin.system.file.service.FileService;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+/** 文件业务实现：上传、删除与预览 */
 @Service
 public class FileServiceImpl implements FileService {
     private final SysFileMapper mapper;
@@ -141,7 +142,7 @@ public class FileServiceImpl implements FileService {
     @Override
     public void preview(Long id, HttpServletResponse response) {
         SysFile file = mapper.selectById(id);
-        if (file == null || file.getStatus() == 1){
+        if (file == null || file.getStatus() != 1){
             throw new BusinessException(ResultCode.FILE_NOT_FOUND);
         }
         checkOwner(file);

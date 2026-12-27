@@ -1,8 +1,12 @@
 package org.example.bs_lingxin.product.category.controller;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import jakarta.validation.Valid;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
+import org.example.bs_lingxin.common.PageResult;
 import org.example.bs_lingxin.common.Result;
 import org.example.bs_lingxin.product.category.dto.CategoryPageQueryDTO;
 import org.example.bs_lingxin.product.category.dto.CategorySaveDTO;
@@ -11,12 +15,8 @@ import org.example.bs_lingxin.product.category.service.CategoryService;
 import org.example.bs_lingxin.product.category.vo.CategoryVO;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
+/** 商品分类接口：分类树、分页查询及分类增删改 */
 @Slf4j
 @RestController
 @RequestMapping("/api/category")
@@ -28,48 +28,44 @@ public class CategoryController {
         this.categoryService = categoryService;
     }
 
+    /** 按父分类查询子分类树 */
     @GetMapping("/tree")
-    public Result<?> selectTree(@Valid @RequestParam CategoryPageQueryDTO categoryPageQueryDTO){
+    public Result<Object> selectTree(@Valid @ModelAttribute CategoryPageQueryDTO categoryPageQueryDTO){
         List<Category> categories = categoryService.selectTree(categoryPageQueryDTO);
         return Result.success(buildTree(categories));
     }
 
+    /** 分页查询商品分类 */
     @GetMapping("/page")
-    public Result<?> selectPage(@Valid @RequestParam CategoryPageQueryDTO categoryPageQueryDTO){
-        IPage<Category> categoryIPage = categoryService.selectPage(categoryPageQueryDTO);
-        List<CategoryVO> records = categoryIPage.getRecords().stream()
-                .map(CategoryVO::new)
-                .collect(Collectors.toList());
-
-        return Result.success(buildPage(
-                records,
-                categoryIPage.getTotal(),
-                categoryIPage.getCurrent(),
-                categoryIPage.getSize()
-        ));
-
+    public Result<PageResult<CategoryVO>> selectPage(@Valid @ModelAttribute CategoryPageQueryDTO categoryPageQueryDTO){
+        PageResult<Category> page = categoryService.selectPage(categoryPageQueryDTO);
+        return Result.success(page.map(CategoryVO::new));
     }
 
+    /** 按 ID 查询分类详情 */
     @GetMapping("/{id}")
-    public Result<?> selectId( @PathVariable Long id){
+    public Result<CategoryVO> selectId(@PathVariable Long id){
         Category category = categoryService.selectId(id);
         return Result.success(new CategoryVO(category));
     }
 
+    /** 新增商品分类 */
     @PostMapping("/add")
-    public Result<?> add(@Valid @RequestParam CategorySaveDTO categorySaveDTO){
+    public Result<Void> add(@Valid @RequestBody CategorySaveDTO categorySaveDTO){
         categoryService.categoryadd(categorySaveDTO);
         return Result.success();
     }
 
+    /** 修改商品分类 */
     @PutMapping("/{id}")
-    public Result<?> categoryUpdate(@Valid @RequestParam CategorySaveDTO categorySaveDTO){
-        categoryService.categoryupdate(categorySaveDTO);
+    public Result<Void> categoryUpdate(@PathVariable Long id, @Valid @RequestBody CategorySaveDTO categorySaveDTO){
+        categoryService.categoryupdate(id, categorySaveDTO);
         return Result.success();
     }
 
+    /** 逻辑删除商品分类 */
     @DeleteMapping("/{id}")
-    public Result<?> categoryDelect(@PathVariable Long id){
+    public Result<Void> categoryDelect(@PathVariable Long id){
         categoryService.categorydelect(id);
         return Result.success();
     }
@@ -84,7 +80,6 @@ public class CategoryController {
                 .collect(Collectors.toList());
         Map<Long, CategoryVO> voMap = all.stream()
                 .collect(Collectors.toMap(CategoryVO::getId, vo -> vo));
-
         List<CategoryVO> roots = new ArrayList<>();
         for (CategoryVO vo : all) {
             Long parentId = vo.getParentId();
@@ -96,23 +91,5 @@ public class CategoryController {
             }
         }
         return roots;
-    }
-
-    /**
-     * 拼装分页返回结构，与 MerchantController.selectPage 保持一致
-     */
-    private Map<String, Object> buildPage(List<?> records, Long total, Long current, Long size) {
-        long pages = 0L;
-        if (total != null && total > 0) {
-            pages = total % size == 0 ? total / size : total / size + 1;
-        }
-        Map<String, Object> map = new HashMap<>();
-        map.put("records", records);
-        // 空结果也是正常业务，返回空列表 + total=0，不当作错误
-        map.put("total", total == null ? 0L : total);
-        map.put("pages", pages);
-        map.put("current", current);
-        map.put("size", size);
-        return map;
     }
 }

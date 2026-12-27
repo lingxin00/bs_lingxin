@@ -12,7 +12,7 @@ public interface RoleMapper {
     /**
      * Offset-Limit多条件分页查询，offset由service计算
      */
-    List<Role> selectRolePageOffset(@Param("dto") RolePageQueryDTO rolePageQueryDTO,Long offset);
+    List<Role> selectRolePageOffset(@Param("dto") RolePageQueryDTO rolePageQueryDTO, @Param("offset") Long offset);
 
     /**
      * 查询总条数

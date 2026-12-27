@@ -7,6 +7,7 @@ import org.example.bs_lingxin.trade.payment.service.AlipayPayService;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
+/** 支付宝支付同步跳转页面 */
 @Slf4j
 @RestController
 @RequestMapping("/api/alipay")
@@ -23,6 +24,7 @@ public class AlipayPayController {
         return alipayPayService.bulidPagePayForm(paymentCreateDTO.getOrderNo(), String.valueOf(paymentCreateDTO.getTotalAmount()),paymentCreateDTO.getReason());
     }
 
+    /** 支付宝支付成功后的同步跳转提示页 */
     @GetMapping("/return")
     public String returnpage(){
         return "<h2>支付已提交，结果以订单状态为准</h2>";

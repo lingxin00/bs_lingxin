@@ -5,7 +5,6 @@ import org.example.bs_lingxin.trade.order.dto.OrderCreateDTO;
 import org.example.bs_lingxin.trade.order.dto.OrderPageQueryDTO;
 import org.example.bs_lingxin.trade.order.entity.MainOrder;
 import org.example.bs_lingxin.trade.order.service.MainOrderService;
-import org.example.bs_lingxin.trade.order.service.impl.MainOrderServiceImpl;
 import org.example.bs_lingxin.trade.payment.dto.PaymentCreateDTO;
 import org.springframework.stereotype.Service;
 
@@ -32,13 +31,13 @@ public class OrderPayCallbackService {
         OrderCreateDTO dto = new OrderCreateDTO();
         PaymentCreateDTO paymentCreateDTO = new PaymentCreateDTO();
         queryDTO.setOrderNo(outTradeNo);
-        List<MainOrder> mainOrders = mainOrderService.selectPageOrder(queryDTO);
+        List<MainOrder> mainOrders = mainOrderService.selectPageOrder(queryDTO).getRecords();
         if (mainOrders == null ||mainOrders.isEmpty()){
             log.error("查询不到订单，请重试");
             return false;
         }
         queryDTO.setAmount(amount);
-        mainOrders = mainOrderService.selectPageOrder(queryDTO);
+        mainOrders = mainOrderService.selectPageOrder(queryDTO).getRecords();
         if (mainOrders == null ||mainOrders.isEmpty()){
             log.error("订单金额错误，请重试");
             return false;

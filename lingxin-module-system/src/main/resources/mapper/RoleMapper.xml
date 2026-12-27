@@ -6,7 +6,7 @@
     <!-- Offset多条件分页查询，先过滤再分页 -->
     <select id="selectRolePageOffset" resultType="org.example.bs_lingxin.system.role.entity.Role">
         SELECT *
-        FROM Role
+        FROM role
         <where>
             <if test="dto.isDeleted != null">
                 is_deleted = #{dto.isDeleted}
@@ -40,7 +40,7 @@
     <!-- 查询筛选后的总条数 -->
     <select id="selectRoleCount" resultType="java.lang.Long">
         SELECT COUNT(*)
-        FROM Role
+        FROM role
         <where>
             <if test="dto.isDeleted != null">
                 is_deleted = #{dto.isDeleted}
@@ -72,7 +72,7 @@
     <!--多条件查询单条记录 getOne接口使用-->
     <select id="selectRoleOneByDto" resultType="org.example.bs_lingxin.system.role.entity.Role">
         SELECT *
-        FROM Role
+        FROM role
         <where>
             <if test="dto.isDeleted != null">
                 is_deleted = #{dto.isDeleted}

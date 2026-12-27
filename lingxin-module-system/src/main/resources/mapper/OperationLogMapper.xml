@@ -16,6 +16,30 @@
              #{ip}, #{userAgent}, #{costTime}, NOW())
     </insert>
 
+    <!-- 查询条件片段：分页与总数共用 -->
+    <sql id="operationLogWhere">
+        <where>
+            <if test="dto.adminId != null">
+                AND admin_id = #{dto.adminId}
+            </if>
+            <if test="dto.module != null and dto.module != ''">
+                AND module = #{dto.module}
+            </if>
+            <if test="dto.operationType != null and dto.operationType != ''">
+                AND operation_type = #{dto.operationType}
+            </if>
+            <if test="dto.operationDescLike != null and dto.operationDescLike != ''">
+                AND operation_desc LIKE CONCAT('%', #{dto.operationDescLike}, '%')
+            </if>
+            <if test="dto.createTimeStart != null">
+                AND create_time &gt;= #{dto.createTimeStart}
+            </if>
+            <if test="dto.createTimeEnd != null">
+                AND create_time &lt;= #{dto.createTimeEnd}
+            </if>
+        </where>
+    </sql>
+
     <!-- 分页查询操作日志 -->
     <select id="selectOperationLogPageOffset"
             resultType="org.example.bs_lingxin.system.operationlog.entity.OperationLog">
@@ -33,28 +57,16 @@
         cost_time      AS costTime,
         create_time    AS createTime
         FROM operation_log
-        <where>
-            <if test="adminId != null">
-                AND admin_id = #{adminId}
-            </if>
-            <if test="module != null and module != ''">
-                AND module = #{module}
-            </if>
-            <if test="operationType != null and operationType != ''">
-                AND operation_type = #{operationType}
-            </if>
-            <if test="operationDescLike != null and operationDescLike != ''">
-                AND operation_desc LIKE CONCAT('%', #{operationDescLike}, '%')
-            </if>
-            <if test="createTimeStart != null">
-                AND create_time &gt;= #{createTimeStart}
-            </if>
-            <if test="createTimeEnd != null">
-                AND create_time &lt;= #{createTimeEnd}
-            </if>
-        </where>
+        <include refid="operationLogWhere"/>
         ORDER BY create_time DESC
-        LIMIT #{offset}, #{size}
+        LIMIT #{offset}, #{dto.size}
+    </select>
+
+    <!-- 查询筛选后的总条数 -->
+    <select id="selectOperationLogCount" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM operation_log
+        <include refid="operationLogWhere"/>
     </select>
 
 </mapper>

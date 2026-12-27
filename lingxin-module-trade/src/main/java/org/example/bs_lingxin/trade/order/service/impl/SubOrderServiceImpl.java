@@ -10,6 +10,7 @@ import org.example.bs_lingxin.trade.order.mapper.SubOrderMapper;
 import org.example.bs_lingxin.trade.order.service.SubOrderService;
 import org.springframework.stereotype.Service;
 
+/** 子订单业务实现：发货、确认收货与物流查询 */
 @Service
 public class SubOrderServiceImpl implements SubOrderService {
 
@@ -38,11 +39,12 @@ public class SubOrderServiceImpl implements SubOrderService {
      * 查询物流信息
      * */
     @Override
-    public void selectId(Long id) {
+    public SubOrder selectId(Long id) {
         SubOrder subOrder = subOrderMapper.selectById(id);
         if (subOrder == null){
             throw new BusinessException(ResultCode.DATA_QUERY_FAILED);
         }
+        return subOrder;
     }
 
 

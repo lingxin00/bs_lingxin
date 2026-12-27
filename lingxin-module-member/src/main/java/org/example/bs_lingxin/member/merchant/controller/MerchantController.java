@@ -5,10 +5,9 @@ import cn.dev33.satoken.stp.SaTokenInfo;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.dev33.satoken.stp.parameter.SaLoginParameter;
 import jakarta.validation.Valid;
-import java.util.List;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
+import org.example.bs_lingxin.common.PageResult;
 import org.example.bs_lingxin.common.Result;
 import org.example.bs_lingxin.common.constant.LoginDevice;
 import org.example.bs_lingxin.member.merchant.dto.MerchantLoginDTO;
@@ -26,6 +25,7 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
 
+/** 商家端接口：登录退出、资料维护及超管对商家的管理 */
 @Slf4j
 @RestController
 @RequestMapping("/api/merchant")
@@ -49,7 +49,7 @@ public class MerchantController {
      * 商家登录
      * */
     @PostMapping("/login")
-    public Result<?> login(@Valid @RequestParam MerchantLoginDTO merchantLoginDTO){
+    public Result<MerchantLoginVO> login(@Valid @RequestBody MerchantLoginDTO merchantLoginDTO){
         Merchant merchant = merchantService.login(merchantLoginDTO);
         log.info("商家登录成功，userId={},username={}",merchant.getId(),merchant.getUsername());
         StpUtil.login(merchant.getId(), new SaLoginParameter().setDeviceType(LoginDevice.MERCHANT));
@@ -92,7 +92,7 @@ public class MerchantController {
      * 商家修改自身资料（id 从 token 解析，改不了别人）
      * */
     @PutMapping("/profile")
-    public Result<?> updateProfile(@Valid @RequestParam MerchantProfileDTO merchantProfileDTO){
+    public Result<Void> updateProfile(@Valid @RequestBody MerchantProfileDTO merchantProfileDTO){
         Long merchantId = StpUtil.getLoginIdAsLong();
         merchantService.updateProfile(merchantId, merchantProfileDTO);
         log.info("商家修改资料成功，merchantId={}", merchantId);
@@ -116,16 +116,16 @@ public class MerchantController {
      * 分页查询商家
      * */
     @GetMapping("/page")
-    public Result<?> selectPage(@Valid @RequestParam MerchantPageQueryDTO merchantPageQueryDTO){
-        List<Merchant> merchants = merchantService.selectpage(merchantPageQueryDTO);
-        return Result.success(merchants.stream().map(MerchantVO::new).collect(Collectors.toList()));
+    public Result<PageResult<MerchantVO>> selectPage(@Valid @ModelAttribute MerchantPageQueryDTO merchantPageQueryDTO){
+        PageResult<Merchant> page = merchantService.selectPage(merchantPageQueryDTO);
+        return Result.success(page.map(MerchantVO::new));
     }
 
     /**
      * 根据账号精确查询商家
      * */
     @GetMapping("/getByUsername")
-    public Result<?> selectOne(@Valid @RequestParam MerchantPageQueryDTO merchantPageQueryDTO){
+    public Result<MerchantVO> selectOne(@Valid @ModelAttribute MerchantPageQueryDTO merchantPageQueryDTO){
         Merchant merchant = merchantService.selectName(merchantPageQueryDTO);
         return Result.success(new MerchantVO(merchant));
     }
@@ -134,7 +134,7 @@ public class MerchantController {
      * 新增商家
      * */
     @PostMapping("/add")
-    public Result<?> add(@Valid @RequestParam MerchantSaveDTO merchantSaveDTO){
+    public Result<Void> add(@Valid @RequestBody MerchantSaveDTO merchantSaveDTO){
         merchantService.add(merchantSaveDTO);
         return Result.success();
     }
@@ -151,7 +151,7 @@ public class MerchantController {
      * 超管：按ID修改商家
      * */
     @PutMapping("/{id:\\d+}")
-    public Result<?> updateById(@PathVariable("id") Long id,@Valid @RequestParam MerchantSaveDTO merchantSaveDTO){
+    public Result<Void> updateById(@PathVariable("id") Long id,@Valid @RequestBody MerchantSaveDTO merchantSaveDTO){
         merchantService.updateAdmin(id, merchantSaveDTO);
         log.info("超管修改商家成功，merchantId={}", id);
         return Result.success();

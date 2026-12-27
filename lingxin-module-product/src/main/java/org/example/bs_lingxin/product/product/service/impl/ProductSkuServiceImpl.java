@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.product.product.service.impl;
 
+import org.example.bs_lingxin.common.PageResult;
 import org.example.bs_lingxin.common.enums.ResultCode;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import java.util.List;
+/** 商品 SKU 业务实现：SKU 分页、详情与增删改 */
 @Service
 public class ProductSkuServiceImpl implements ProductSkuService {
 
@@ -24,22 +26,22 @@ public class ProductSkuServiceImpl implements ProductSkuService {
         this.productSkuMapper = productSkuMapper;
     }
 
-    private LambdaQueryWrapper<ProductSku> ProductSkuPage(ProductSkuPageQueryDTO productSkuPageQueryDTO) {
+    private LambdaQueryWrapper<ProductSku> buildQuery(ProductSkuPageQueryDTO dto) {
         return Wrappers.lambdaQuery(ProductSku.class)
-                .eq(productSkuPageQueryDTO.getProductId() != null, ProductSku::getProductId, productSkuPageQueryDTO.getProductId())
-                .eq(StringUtils.hasText(productSkuPageQueryDTO.getSkuCode()), ProductSku::getSkuCode, productSkuPageQueryDTO.getSkuCode())
-                .eq(productSkuPageQueryDTO.getStatus() != null, ProductSku::getStatus, productSkuPageQueryDTO.getStatus())
-                .eq(productSkuPageQueryDTO.getIsPromotion() != null, ProductSku::getIsPromotion, productSkuPageQueryDTO.getIsPromotion())
-                .ge(productSkuPageQueryDTO.getPriceMin() != null, ProductSku::getPrice, productSkuPageQueryDTO.getPriceMin())
-                .le(productSkuPageQueryDTO.getPriceMax() != null, ProductSku::getPrice, productSkuPageQueryDTO.getPriceMax())
-                .ge(productSkuPageQueryDTO.getStockMin() != null, ProductSku::getStock, productSkuPageQueryDTO.getStockMin())
-                .le(productSkuPageQueryDTO.getStockMax() != null, ProductSku::getStock, productSkuPageQueryDTO.getStockMax())
-                .ge(productSkuPageQueryDTO.getProductionDateStart() != null, ProductSku::getProductionDate, productSkuPageQueryDTO.getProductionDateStart())
-                .le(productSkuPageQueryDTO.getProductionDateEnd() != null, ProductSku::getProductionDate, productSkuPageQueryDTO.getProductionDateEnd())
-                .ge(productSkuPageQueryDTO.getExpirationDateStart() != null, ProductSku::getExpirationDate, productSkuPageQueryDTO.getExpirationDateStart())
-                .le(productSkuPageQueryDTO.getExpirationDateEnd() != null, ProductSku::getExpirationDate, productSkuPageQueryDTO.getExpirationDateEnd())
-                .ge(productSkuPageQueryDTO.getCreateTimeStart() != null, ProductSku::getCreateTime, productSkuPageQueryDTO.getCreateTimeStart())
-                .le(productSkuPageQueryDTO.getCreateTimeEnd() != null, ProductSku::getCreateTime, productSkuPageQueryDTO.getCreateTimeEnd())
+                .eq(dto.getProductId() != null, ProductSku::getProductId, dto.getProductId())
+                .eq(StringUtils.hasText(dto.getSkuCode()), ProductSku::getSkuCode, dto.getSkuCode())
+                .eq(dto.getStatus() != null, ProductSku::getStatus, dto.getStatus())
+                .eq(dto.getIsPromotion() != null, ProductSku::getIsPromotion, dto.getIsPromotion())
+                .ge(dto.getPriceMin() != null, ProductSku::getPrice, dto.getPriceMin())
+                .le(dto.getPriceMax() != null, ProductSku::getPrice, dto.getPriceMax())
+                .ge(dto.getStockMin() != null, ProductSku::getStock, dto.getStockMin())
+                .le(dto.getStockMax() != null, ProductSku::getStock, dto.getStockMax())
+                .ge(dto.getProductionDateStart() != null, ProductSku::getProductionDate, dto.getProductionDateStart())
+                .le(dto.getProductionDateEnd() != null, ProductSku::getProductionDate, dto.getProductionDateEnd())
+                .ge(dto.getExpirationDateStart() != null, ProductSku::getExpirationDate, dto.getExpirationDateStart())
+                .le(dto.getExpirationDateEnd() != null, ProductSku::getExpirationDate, dto.getExpirationDateEnd())
+                .ge(dto.getCreateTimeStart() != null, ProductSku::getCreateTime, dto.getCreateTimeStart())
+                .le(dto.getCreateTimeEnd() != null, ProductSku::getCreateTime, dto.getCreateTimeEnd())
                 .orderByDesc(ProductSku::getCreateTime);
     }
 
@@ -47,14 +49,12 @@ public class ProductSkuServiceImpl implements ProductSkuService {
      * SKU分页查询
      * */
     @Override
-    public List<ProductSku> selectPageSku(ProductSkuPageQueryDTO productSkuPageQueryDTO) {
-        ProductSkuPage(productSkuPageQueryDTO);
-        Page<ProductSku> page = new Page<>(productSkuPageQueryDTO.getCurrent(),productSkuPageQueryDTO.getSize());
-        Page<ProductSku> productSkuPage = productSkuMapper.selectPage(page, ProductSkuPage(productSkuPageQueryDTO));
-        if (productSkuPage.getRecords() == null || productSkuPage.getRecords().isEmpty()){
-            throw new BusinessException(ResultCode.PRODUCT_NOT_FOUND);
-        }
-        return productSkuPage.getRecords();
+    public PageResult<ProductSku> selectPageSku(ProductSkuPageQueryDTO productSkuPageQueryDTO) {
+        long current = productSkuPageQueryDTO.getCurrent() == null ? 1L : productSkuPageQueryDTO.getCurrent();
+        long size = productSkuPageQueryDTO.getSize() == null ? 10L : productSkuPageQueryDTO.getSize();
+        Page<ProductSku> page = new Page<>(current, size);
+        Page<ProductSku> productSkuPage = productSkuMapper.selectPage(page, buildQuery(productSkuPageQueryDTO));
+        return PageResult.of(productSkuPage.getRecords(), productSkuPage.getTotal(), current, size);
     }
 
     /**
@@ -70,15 +70,11 @@ public class ProductSkuServiceImpl implements ProductSkuService {
     }
 
     /**
-     * 根据SPU商品ID查询全部SKU
+     * 根据SPU商品ID查询全部SKU，没有时返回空列表
      * */
     @Override
     public List<ProductSku> selectProductId(ProductSkuPageQueryDTO productSkuPageQueryDTO) {
-        List<ProductSku> productSkus = productSkuMapper.selectList(ProductSkuPage(productSkuPageQueryDTO));
-        if (productSkus == null || productSkus.isEmpty()){
-            throw new BusinessException(ResultCode.PRODUCT_NOT_FOUND);
-        }
-        return productSkus;
+        return productSkuMapper.selectList(buildQuery(productSkuPageQueryDTO));
     }
 
     /**
@@ -88,6 +84,7 @@ public class ProductSkuServiceImpl implements ProductSkuService {
     public void addSku(ProductSkuSaveDTO productSkuSaveDTO) {
         ProductSku productSku = new ProductSku();
         BeanUtils.copyProperties(productSkuSaveDTO,productSku);
+        productSku.setId(null);
         int insert = productSkuMapper.insert(productSku);
         if (insert <=0){
             throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
@@ -98,11 +95,12 @@ public class ProductSkuServiceImpl implements ProductSkuService {
      * 	修改SKU规格
      * */
     @Override
-    public void updateSku(ProductSkuSaveDTO productSkuSaveDTO) {
+    public void updateSku(Long id, ProductSkuSaveDTO productSkuSaveDTO) {
         ProductSku productSku = new ProductSku();
         BeanUtils.copyProperties(productSkuSaveDTO,productSku);
-        int insert = productSkuMapper.updateById(productSku);
-        if (insert <=0){
+        productSku.setId(id);
+        int update = productSkuMapper.updateById(productSku);
+        if (update <=0){
             throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
         }
     }
@@ -111,11 +109,9 @@ public class ProductSkuServiceImpl implements ProductSkuService {
      * 逻辑删除SKU
      * */
     @Override
-    public void delectSku(ProductSkuSaveDTO productSkuSaveDTO) {
-        ProductSku productSku = new ProductSku();
-        BeanUtils.copyProperties(productSkuSaveDTO,productSku);
-        int insert = productSkuMapper.deleteById(productSku);
-        if (insert <=0){
+    public void delectSku(Long id) {
+        int delete = productSkuMapper.deleteById(id);
+        if (delete <=0){
             throw new BusinessException(ResultCode.DATA_DELETE_FAILED);
         }
     }

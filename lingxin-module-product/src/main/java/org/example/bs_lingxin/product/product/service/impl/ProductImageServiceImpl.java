@@ -10,9 +10,9 @@ import org.example.bs_lingxin.product.product.service.ProductImageService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
-import java.util.Collections;
 import java.util.List;
 
+/** 商品图片业务实现：按商品查图与图片增删改 */
 @Service
 public class ProductImageServiceImpl implements ProductImageService {
 
@@ -23,17 +23,13 @@ public class ProductImageServiceImpl implements ProductImageService {
     }
 
     /**
-     * 根据SPU商品ID查询图片列表
+     * 根据SPU商品ID查询图片列表，没有图片时返回空列表
      * */
     @Override
     public List<ProductImage> selectSpuId(Long productId) {
-        List<ProductImage> productImages = productImageMapper.selectList(
+        return productImageMapper.selectList(
                 new LambdaQueryWrapper<ProductImage>()
                 .eq(ProductImage::getProductId, productId));
-        if (productImages == null || productImages.isEmpty()){
-            throw new BusinessException(ResultCode.DATA_EMPTY);
-        }
-        return productImages;
     }
 
     /**
@@ -54,6 +50,7 @@ public class ProductImageServiceImpl implements ProductImageService {
     @Override
     public void addImage(ProductImageSaveDTO productImageSaveDTO) {
         ProductImage productImage = ProductImagecopy(productImageSaveDTO);
+        productImage.setId(null);
         int insert = productImageMapper.insert(productImage);
         if (insert <=0){
             throw new BusinessException(ResultCode.DATA_WRITE_FAILED);
@@ -64,8 +61,9 @@ public class ProductImageServiceImpl implements ProductImageService {
      * 修改图片
      * */
     @Override
-    public void updateImage(ProductImageSaveDTO productImageSaveDTO) {
+    public void updateImage(Long id, ProductImageSaveDTO productImageSaveDTO) {
         ProductImage productImage = ProductImagecopy(productImageSaveDTO);
+        productImage.setId(id);
         int i = productImageMapper.updateById(productImage);
         if (i <=0){
             throw new BusinessException(ResultCode.DATA_WRITE_FAILED);

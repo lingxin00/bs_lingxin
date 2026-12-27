@@ -1,4 +1,4 @@
-package org.example.bs_lingxin.framework.config.SaTokenConfig;
+package org.example.bs_lingxin.framework.config.saTokenConfig;
 
 import org.example.bs_lingxin.common.enums.ResultCode;
 import cn.dev33.satoken.context.SaHolder;

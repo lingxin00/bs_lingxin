@@ -1,4 +1,4 @@
-package org.example.bs_lingxin.framework.config.MybatisPlusConfig;
+package org.example.bs_lingxin.framework.config.mybatisPlusConfig;
 
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
 import org.apache.ibatis.reflection.MetaObject;

@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 用户收货地址接口
  */
+/** 用户收货地址接口：地址列表、默认地址及增删改 */
 @Slf4j
 @RestController
 @RequestMapping("/api/user-address")

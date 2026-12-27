@@ -1,5 +1,6 @@
 package org.example.bs_lingxin.member.merchant.service;
 
+import org.example.bs_lingxin.common.PageResult;
 import org.example.bs_lingxin.member.merchant.dto.SettlementAccountPageQueryDTO;
 import org.example.bs_lingxin.member.merchant.dto.SettlementAccountSaveDTO;
 import org.example.bs_lingxin.member.merchant.vo.SettlementAccountVO;
@@ -14,7 +15,7 @@ public interface SettlementAccountService {
     /**
      * 分页查询结算账户（可只查某个商家）
      */
-    List<SettlementAccountVO> selectPage(SettlementAccountPageQueryDTO dto);
+    PageResult<SettlementAccountVO> selectPage(SettlementAccountPageQueryDTO dto);
 
     /**
      * 查询某个商家下全部结算账户

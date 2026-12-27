@@ -7,7 +7,7 @@ public interface SubOrderService {
 
     void addSub(Long id,SubOrderShipDTO subOrderShipDTO);
 
-    void selectId(Long id);
+    SubOrder selectId(Long id);
 
     void selectIdUser(Long id);
 }

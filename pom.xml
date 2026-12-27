@@ -34,6 +34,7 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <mybatis-plus.version>3.5.18.1</mybatis-plus.version>
         <sa-token.version>1.46.0</sa-token.version>
+        <redisson.version>3.27.2</redisson.version>
         <fastjson2.version>2.0.66</fastjson2.version>
         <alipay-sdk.version>4.11.54.ALL</alipay-sdk.version>
     </properties>
@@ -62,6 +63,12 @@
                 <groupId>cn.dev33</groupId>
                 <artifactId>sa-token-spring-boot4-starter</artifactId>
                 <version>${sa-token.version}</version>
+            </dependency>
+            <!-- Redisson：登录在线态缓存 -->
+            <dependency>
+                <groupId>org.redisson</groupId>
+                <artifactId>redisson</artifactId>
+                <version>${redisson.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.alibaba.fastjson2</groupId>

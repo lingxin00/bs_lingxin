@@ -15,9 +15,9 @@ import org.example.bs_lingxin.system.admin.dto.AdminProfileDTO;
 import org.example.bs_lingxin.system.admin.dto.AdminQueryDTO;
 import org.example.bs_lingxin.system.admin.dto.AdminSaveDTO;
 import org.example.bs_lingxin.system.admin.entity.Admin;
-import org.example.bs_lingxin.system.admin.mapper.AdminMapper;
 import org.example.bs_lingxin.system.admin.service.AdminService;
 import org.example.bs_lingxin.system.admin.vo.AdminLoginVO;
+import org.example.bs_lingxin.system.admin.vo.AdminVO;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,24 +29,21 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import org.example.bs_lingxin.common.PageResult;
 import java.util.concurrent.TimeUnit;
 
+/** 管理员接口：登录退出、资料维护及管理员管理 */
 @Slf4j
 @RestController
 @RequestMapping("/api/admin")
 public class AdminController {
 
     private final AdminService adminService;
-    private final AdminMapper adminMapper;
     private final StringRedisTemplate stringRedisTemplate;
     private final JsonMapper jsonMapper;
 
-    public AdminController(AdminService adminService,AdminMapper adminMapper,StringRedisTemplate stringRedisTemplate,JsonMapper jsonMapper){
+    public AdminController(AdminService adminService,StringRedisTemplate stringRedisTemplate,JsonMapper jsonMapper){
         this.adminService = adminService;
-        this.adminMapper=adminMapper;
         this.stringRedisTemplate=stringRedisTemplate;
         this.jsonMapper=jsonMapper;
     }
@@ -137,20 +134,8 @@ public class AdminController {
      * */
     @OperationRecord(module = "管理员操作",type = "查询", desc = "分页查询管理员")
     @GetMapping("/page")
-    public Result<?> selectPage(@Valid AdminPageQueryDTO adminPageQueryDTO){
-        List<Admin> admins = adminService.selectPage(adminPageQueryDTO);
-        Long total = adminMapper.selectAdminCount(adminPageQueryDTO);
-        long pages = 0L;
-        if(total != null && total != 0){
-            pages = total % adminPageQueryDTO.getSize() == 0 ? total / adminPageQueryDTO.getSize() : total / adminPageQueryDTO.getSize() + 1;
-        }
-        Map<String,Object> map = new HashMap<>();
-        map.put("records", admins);
-        map.put("total", total == null ? 0L : total);
-        map.put("pages", pages);
-        map.put("current", adminPageQueryDTO.getCurrent());
-        map.put("size", adminPageQueryDTO.getSize());
-        return Result.success(map);
+    public Result<PageResult<AdminVO>> selectPage(@Valid AdminPageQueryDTO adminPageQueryDTO){
+        return Result.success(adminService.selectPage(adminPageQueryDTO).map(AdminVO::new));
     }
 
     /**

@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Objects;
 
+/** 收货地址业务实现：地址查询、默认地址维护与归属校验 */
 @Service
 public class UserAddressServiceImpl implements UserAddressService {
 

@@ -1,19 +1,17 @@
 package org.example.bs_lingxin.trade.review.controller;
 
 import jakarta.validation.Valid;
+import org.example.bs_lingxin.common.PageResult;
 import org.example.bs_lingxin.common.Result;
 import org.example.bs_lingxin.trade.review.dto.ReviewAddReplyDTO;
 import org.example.bs_lingxin.trade.review.dto.ReviewCreateDTO;
 import org.example.bs_lingxin.trade.review.dto.ReviewPageQueryDTO;
 import org.example.bs_lingxin.trade.review.dto.ReviewStatusDTO;
-import org.example.bs_lingxin.trade.review.entity.Review;
 import org.example.bs_lingxin.trade.review.service.ReviewService;
 import org.example.bs_lingxin.trade.review.vo.ReviewVO;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
+/** 商品评价接口：评价、追评、列表、详情、状态及删除 */
 @RestController
 @RequestMapping("/api/review")
 public class ReviewController {
@@ -25,38 +23,42 @@ public class ReviewController {
     }
 
 
+    /** 提交商品初评 */
     @PostMapping("/create")
-    public Result<?> createReview(@Valid @RequestBody ReviewCreateDTO reviewCreateDTO) {
+    public Result<Void> createReview(@Valid @RequestBody ReviewCreateDTO reviewCreateDTO) {
         reviewService.createReview(reviewCreateDTO);
         return Result.success();
     }
 
+    /** 对评价追加追评 */
     @PostMapping("/add-reply")
-    public Result<?> addReply(@Valid @RequestBody ReviewAddReplyDTO reviewAddReplyDTO) {
+    public Result<Void> addReply(@Valid @RequestBody ReviewAddReplyDTO reviewAddReplyDTO) {
         reviewService.replyReview(reviewAddReplyDTO);
         return Result.success();
     }
 
+    /** 分页查询商品评价列表 */
     @GetMapping("/list")
-    public Result<?> reviewPage(@Valid @RequestBody ReviewPageQueryDTO reviewPageQueryDTO) {
-        List<Review> reviews = reviewService.selectPage(reviewPageQueryDTO);
-        return Result.success(reviews.stream().map(ReviewVO::new).collect(Collectors.toList()));
+    public Result<PageResult<ReviewVO>> reviewPage(@Valid @ModelAttribute ReviewPageQueryDTO reviewPageQueryDTO) {
+        return Result.success(reviewService.selectPage(reviewPageQueryDTO).map(ReviewVO::new));
     }
 
+    /** 按 ID 查询评价详情 */
     @GetMapping("/{id}")
-    public Result<?> selectId(@PathVariable @Valid Long id) {
-        Review review = reviewService.selectId(id);
-        return Result.success(new ReviewVO(review));
+    public Result<ReviewVO> selectId(@PathVariable Long id) {
+        return Result.success(new ReviewVO(reviewService.selectId(id)));
     }
 
+    /** 管理员隐藏或显示评价 */
     @PutMapping("/{id}/status")
-    public Result<?> selectstatus(@PathVariable @Valid Long id, @Valid @RequestBody ReviewStatusDTO reviewStatusDTO) {
-        reviewService.selectIdStatus(id,reviewStatusDTO);
+    public Result<Void> selectstatus(@PathVariable Long id, @Valid @RequestBody ReviewStatusDTO reviewStatusDTO) {
+        reviewService.selectIdStatus(id, reviewStatusDTO);
         return Result.success();
     }
 
+    /** 逻辑删除评价 */
     @DeleteMapping("/{id}")
-    public Result<?> deleteReview(@PathVariable @Valid Long id) {
+    public Result<Void> deleteReview(@PathVariable Long id) {
         reviewService.deleteId(id);
         return Result.success();
     }

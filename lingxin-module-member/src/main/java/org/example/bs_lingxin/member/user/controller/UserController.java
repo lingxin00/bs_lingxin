@@ -6,7 +6,11 @@ import cn.dev33.satoken.stp.StpUtil;
 import cn.dev33.satoken.stp.parameter.SaLoginParameter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
+import org.example.bs_lingxin.common.PageResult;
 import org.example.bs_lingxin.common.Result;
 import org.example.bs_lingxin.common.constant.LoginDevice;
 import org.example.bs_lingxin.member.user.dto.UserLoginDTO;
@@ -16,9 +20,9 @@ import org.example.bs_lingxin.member.user.dto.UserRegisterDTO;
 import org.example.bs_lingxin.member.user.dto.UserStatusDTO;
 import org.example.bs_lingxin.member.user.dto.UserUpdateDTO;
 import org.example.bs_lingxin.member.user.entity.User;
-import org.example.bs_lingxin.member.user.mapper.UserMapper;
 import org.example.bs_lingxin.member.user.service.UserService;
 import org.example.bs_lingxin.member.user.vo.UserLoginVO;
+import org.example.bs_lingxin.member.user.vo.UserVO;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -27,20 +31,18 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.TimeUnit;
 
 /**
  * 前端用户接口（C 端消费者）
 
  * 登录流程与 MerchantController 一致：StpUtil.login → 取 token → 转 VO → 写 Redis 在线态。
  */
+/** 用户接口：登录注册、个人信息及后台用户管理 */
 @Slf4j
 @RestController
 @RequestMapping("/api/user")
@@ -52,13 +54,11 @@ public class UserController {
     private static final int MAX_IP_LENGTH = 50;
 
     private final UserService userService;
-    private final UserMapper userMapper;
     private final StringRedisTemplate stringRedisTemplate;
     private final JsonMapper jsonMapper;
 
-    public UserController(UserService userService, UserMapper userMapper, StringRedisTemplate stringRedisTemplate, JsonMapper jsonMapper) {
+    public UserController(UserService userService, StringRedisTemplate stringRedisTemplate, JsonMapper jsonMapper) {
         this.userService = userService;
-        this.userMapper = userMapper;
         this.stringRedisTemplate = stringRedisTemplate;
         this.jsonMapper = jsonMapper;
     }
@@ -69,12 +69,10 @@ public class UserController {
     @PostMapping("/login")
     public Result<?> login(@Valid @RequestBody UserLoginDTO dto, HttpServletRequest request) {
         User user = userService.login(dto, resolveIp(request));
-
         // 写入 device=user，拦截器据此拒绝用户 token 访问管理端/商家端接口
         StpUtil.login(user.getId(), new SaLoginParameter().setDeviceType(LoginDevice.USER));
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
         UserLoginVO vo = new UserLoginVO(user, tokenInfo);
-
         // 在线态缓存：以 token 为 key，TTL 与 token 有效期一致（秒）
         String redisKey = ONLINE_KEY_PREFIX + tokenInfo.getTokenValue();
         try {
@@ -104,10 +102,10 @@ public class UserController {
      * 后台分页查询用户
      */
     @GetMapping("/page")
-    public Result<?> page(@Valid UserPageQueryDTO dto) {
-        List<User> records = userService.selectPage(dto);
-        Long total = userMapper.selectUserCount(dto);
-        return Result.success(buildPage(records, total, dto.getCurrent(), dto.getSize()));
+    public Result<PageResult<UserVO>> page(@Valid @ModelAttribute UserPageQueryDTO dto) {
+        PageResult<User> users = userService.selectPage(dto);
+        // 实体带 password 哈希，必须转 VO 后才能返回前端
+        return Result.success(users.map(UserVO::new));
     }
 
     /**
@@ -165,24 +163,6 @@ public class UserController {
         userService.delete(id);
         log.info("删除用户成功，id={}", id);
         return Result.success();
-    }
-
-    /**
-     * 拼装分页返回结构，与 MerchantController.selectPage 保持一致
-     */
-    private Map<String, Object> buildPage(List<?> records, Long total, Long current, Long size) {
-        long pages = 0L;
-        if (total != null && total > 0) {
-            pages = total % size == 0 ? total / size : total / size + 1;
-        }
-        Map<String, Object> map = new HashMap<>();
-        map.put("records", records);
-        // 空结果也是正常业务，返回空列表 + total=0，不当作错误
-        map.put("total", total == null ? 0L : total);
-        map.put("pages", pages);
-        map.put("current", current);
-        map.put("size", size);
-        return map;
     }
 
     /**

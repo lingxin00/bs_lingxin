@@ -1,9 +1,12 @@
 package org.example.bs_lingxin.member.user.service.impl;
 
+import org.example.bs_lingxin.common.PageResult;
 import org.example.bs_lingxin.common.enums.ResultCode;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.example.bs_lingxin.common.exception.BusinessException;
 import org.example.bs_lingxin.member.user.dto.UserLoginDTO;
 import org.example.bs_lingxin.member.user.dto.UserPageQueryDTO;
@@ -23,6 +26,7 @@ import org.springframework.util.StringUtils;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/** 用户业务实现：登录注册、资料维护与后台用户管理 */
 @Service
 public class UserServiceImpl implements UserService {
 
@@ -108,24 +112,23 @@ public class UserServiceImpl implements UserService {
     }
 
     /**
-     * 后台分页查询
+     * 后台分页查询用户
      */
     @Override
-    public List<User> selectPage(UserPageQueryDTO dto) {
-        Long current = dto.getCurrent();
-        Long size = dto.getSize();
-        if (current == null || current < 1) {
-            throw new BusinessException(ResultCode.PAGE_INVALID);
-        }
-        if (size == null || size < 1) {
-            throw new BusinessException(ResultCode.PAGE_SIZE_INVALID);
-        }
+    public PageResult<User> selectPage(UserPageQueryDTO dto) {
+        long current = dto.getCurrent() == null ? 1L : dto.getCurrent();
+        long size = dto.getSize() == null ? 10L : dto.getSize();
         if (current > MAX_ALLOW_PAGE) {
             throw new BusinessException(ResultCode.PAGE_TOO_LARGE);
         }
-        Long offset = (current - 1) * size;
-        // XML 的公共列片段不含 password，所以查出来的实体 password 为 null
-        return userMapper.selectUserPageOffset(dto, offset);
+        // @TableLogic 已标注 isDeleted，MP 会自动补 is_deleted = 0，无需手写
+        LambdaQueryWrapper<User> wrapper = Wrappers.lambdaQuery(User.class)
+                .eq(StringUtils.hasText(dto.getPhone()), User::getPhone, dto.getPhone())
+                .eq(dto.getStatus() != null, User::getStatus, dto.getStatus())
+                .orderByAsc(User::getId);
+        Page<User> page = new Page<>(current, size);
+        IPage<User> pageResult = userMapper.selectPage(page, wrapper);
+        return PageResult.of(pageResult.getRecords(), pageResult.getTotal(), current, size);
     }
 
     /**
@@ -202,6 +205,7 @@ public class UserServiceImpl implements UserService {
      * 用 UpdateWrapper 逐列显式 set：为 null 的字段直接跳过，等于「不传不改」，
      * 避免 updateById 整行回写时把没传的字段写成 null。
      */
+    /** 管理员按 ID 修改用户信息 */
     @Override
     public void updateByAdmin(Long id, UserUpdateDTO dto) {
         requireUser(id);

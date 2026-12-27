@@ -3,6 +3,7 @@ package org.example.bs_lingxin.member.merchant.controller;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
+import org.example.bs_lingxin.common.PageResult;
 import org.example.bs_lingxin.common.Result;
 import org.example.bs_lingxin.member.merchant.dto.SettlementAccountPageQueryDTO;
 import org.example.bs_lingxin.member.merchant.dto.SettlementAccountSaveDTO;
@@ -14,6 +15,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 商家结算账户接口
  */
+/** 结算账户接口：结算账户的查询、新增、修改与删除 */
 @Slf4j
 @RestController
 @RequestMapping("/api/settlement-account")
@@ -39,9 +43,8 @@ public class SettlementAccountController {
      * 分页查询结算账户（merchantId 非必填，不传查全部）
      */
     @GetMapping("/list")
-    public Result<?> list(@Valid @RequestParam SettlementAccountPageQueryDTO dto) {
-        List<SettlementAccountVO> records = settlementAccountService.selectPage(dto);
-        return Result.success(records);
+    public Result<PageResult<SettlementAccountVO>> list(@Valid @ModelAttribute SettlementAccountPageQueryDTO dto) {
+        return Result.success(settlementAccountService.selectPage(dto));
     }
 
     /**
@@ -66,7 +69,7 @@ public class SettlementAccountController {
      * 新增结算账户
      */
     @PostMapping("/add")
-    public Result<?> add(@Valid @RequestParam SettlementAccountSaveDTO dto) {
+    public Result<Void> add(@Valid @RequestBody SettlementAccountSaveDTO dto) {
         settlementAccountService.add(dto);
         log.info("新增结算账户成功，merchantId={}，accountType={}", dto.getMerchantId(), dto.getAccountType());
         return Result.success();
@@ -76,7 +79,7 @@ public class SettlementAccountController {
      * 修改结算账户
      */
     @PutMapping("/{id}")
-    public Result<?> update(@PathVariable Long id, @Valid @RequestParam SettlementAccountSaveDTO dto) {
+    public Result<Void> update(@PathVariable Long id, @Valid @RequestBody SettlementAccountSaveDTO dto) {
         settlementAccountService.update(id, dto);
         log.info("修改结算账户成功，id={}", id);
         return Result.success();
